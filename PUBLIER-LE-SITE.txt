@@ -1,6 +1,17 @@
 PUBLIER LE SITE COACH ÉCHECS
 ============================
 
+SITE EN LIGNE (GitHub Pages) :
+  https://rafedeo-hash.github.io/coach-echecs/
+  dépôt : https://github.com/rafedeo-hash/coach-echecs
+
+Mise à jour du site en ligne :
+  cd Coach-Echecs-Site
+  git add -A
+  git commit -m "maj"
+  git push
+  (GitHub Pages reconstruit tout seul en une minute)
+
 Ce dossier est un site statique complet : accueil = choix des versions, guide,
 application (jeu.html) et les 12 versions jouables. Aucun serveur n'est nécessaire
 en ligne : le moteur Stockfish tourne dans le navigateur du visiteur.
