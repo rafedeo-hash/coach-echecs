@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach Échecs — versions jouables</title>
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#121a29; --line:#22314c; --text:#eaf0fa; --muted:#8ba0bf;
+    --accent:#5fe3a1; --accent2:#6aa8ff; --gold:#e3c05a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+    background:
+      radial-gradient(1200px 720px at 10% -16%, #1b2c49 0%, transparent 60%),
+      radial-gradient(900px 620px at 104% 4%, rgba(70,120,190,.16) 0%, transparent 62%),
+      radial-gradient(760px 520px at 48% 118%, rgba(95,227,161,.08) 0%, transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  *{scrollbar-width:thin;scrollbar-color:#33486a transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#2b3d5a;border-radius:999px;border:2px solid #0b0f17}
+  header{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:15px 24px;border-bottom:1px solid rgba(95,227,161,.14);
+    background:linear-gradient(180deg,rgba(18,27,43,.94),rgba(12,18,29,.8));
+    box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04);
+    position:sticky;top:0;z-index:5;backdrop-filter:blur(16px) saturate(140%);
+  }
+  header::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(95,227,161,.55),rgba(99,164,255,.42),transparent);
+    opacity:.65
+  }
+  .logo{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    background:
+      radial-gradient(circle at 32% 22%,rgba(95,227,161,.20),transparent 62%),
+      linear-gradient(150deg,#223652,#101827 70%);
+    border:1px solid #31496c;font-size:27px;color:#7ee6b3;
+    text-shadow:0 0 18px rgba(95,227,161,.45);
+    box-shadow:0 9px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.09)
+  }
+  header h1{
+    margin:0;font-size:19px;font-weight:800;letter-spacing:.2px;
+    background:linear-gradient(90deg,#ffffff,#cfe0f6);
+    -webkit-background-clip:text;background-clip:text;color:transparent
+  }
+  header p{margin:3px 0 0;font-size:12px;color:#8ea5c8}
+  .spacer{flex:1}
+  .back{
+    padding:9px 14px;border-radius:999px;border:1px solid #2f4668;
+    background:linear-gradient(180deg,#1b2c47,#142138);
+    color:#9fe9c3;text-decoration:none;font-size:12.5px;font-weight:700;white-space:nowrap;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 14px rgba(0,0,0,.2);transition:.15s
+  }
+  .back:hover{background:linear-gradient(180deg,#243a5d,#192944);border-color:#46648f;color:#c7f7de;transform:translateY(-1px)}
+  main{max-width:1120px;margin:0 auto;padding:24px 24px 60px}
+  .note{
+    border:1px solid #2b3d5c;border-left:3px solid rgba(95,227,161,.75);border-radius:14px;
+    padding:15px 17px;margin:0 0 24px;
+    background:
+      radial-gradient(420px 160px at 0% 0%,rgba(95,227,161,.08),transparent 70%),
+      linear-gradient(180deg,rgba(31,44,68,.6),rgba(18,26,41,.65));
+    font-size:13.5px;line-height:1.6;color:#c6d4ec;
+    box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.04)
+  }
+  .note b{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .vcard{
+    position:relative;display:flex;flex-direction:column;gap:12px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(23,33,51,.97),rgba(15,23,36,.97));
+    border:1px solid #263650;border-radius:16px;padding:17px 17px 15px;
+    box-shadow:0 14px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+    transition:transform .18s,border-color .18s,box-shadow .18s
+  }
+  .vcard::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:2px;opacity:.5;
+    background:linear-gradient(90deg,transparent,rgba(99,164,255,.55),rgba(95,227,161,.65),transparent)
+  }
+  .vcard:hover{transform:translateY(-3px);border-color:#35507a;box-shadow:0 20px 46px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05)}
+  .vcard.current{
+    border-color:#2f7a5b;
+    background:
+      radial-gradient(300px 150px at 20% 0%,rgba(95,227,161,.12),transparent 72%),
+      linear-gradient(180deg,rgba(24,39,50,.98),rgba(15,25,34,.98));
+    box-shadow:0 0 0 1px rgba(95,227,161,.22),0 18px 44px rgba(0,0,0,.28),0 0 30px rgba(95,227,161,.07)
+  }
+  .vcard.current::before{opacity:.95;background:linear-gradient(90deg,transparent,rgba(95,227,161,.75),rgba(95,227,161,.75),transparent)}
+  .vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .vnum{
+    font-size:13px;font-weight:800;letter-spacing:.4px;padding:5px 10px;border-radius:999px;
+    background:linear-gradient(180deg,#22324d,#1a2740);border:1px solid #32476c;color:var(--accent);
+    font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)
+  }
+  .current .vnum{background:linear-gradient(180deg,#17402e,#123426);border-color:#2f7a5b;color:#a9f5cf}
+  .vtheme{font-size:13.5px;font-weight:700;color:#e1ebf8}
+  .now{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+    color:var(--gold);border:1px solid rgba(227,192,90,.4);border-radius:999px;padding:4px 8px;
+    background:rgba(227,192,90,.07)}
+  .vcard ul{margin:0;padding:0 0 0 18px;color:#a9bdd8;font-size:12.8px;line-height:1.55;flex:1}
+  .vcard li{margin:3px 0}
+  .vcard li::marker{color:rgba(95,227,161,.75)}
+  .play{
+    display:block;text-align:center;text-decoration:none;font-weight:700;font-size:13px;
+    padding:10px 12px;border-radius:11px;border:1px solid #2f7a5b;
+    background:linear-gradient(180deg,#1f5a42,#153a2c);color:#b8f5d6;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px rgba(0,0,0,.2);
+    transition:.15s
+  }
+  .play:hover{background:linear-gradient(180deg,#276b4f,#194735);transform:translateY(-1px);box-shadow:0 12px 24px rgba(31,156,104,.25),inset 0 1px 0 rgba(255,255,255,.16)}
+  footer{
+    max-width:1120px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:12.5px;line-height:1.6
+  }
+  footer b{color:#c6d4ec}
+  a:focus-visible,button:focus-visible{outline:2px solid rgba(95,227,161,.55);outline-offset:2px}
+  @media (max-width:560px){
+    header{padding:14px}
+    main{padding:16px 14px 40px}
+    .spacer{display:none}
+    .back{margin-left:auto}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">♞</div>
+  <div>
+    <h1>Coach Échecs — toutes les versions</h1>
+    <p>Choisis une version et joue-la directement dans le navigateur.</p>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="guide.html">📖 Guide pour jouer</a>
+  <a class="back" href="jeu.html">▶ Jouer la v1.7</a>
+</header>
+
+<main>
+  <div class="note">
+    <b>Comment ça marche.</b> Chaque version est une <b>reconstitution jouable</b> construite depuis le même
+    code source : les fonctions apparues plus tard sont simplement désactivées pour retrouver les possibilités
+    de l'époque (le dossier n'a pas d'historique Git). L'échiquier, le moteur Stockfish et les coups fonctionnent
+    dans toutes les versions.<br>
+    Les versions partagent les mêmes réglages et la même mémoire de jeu, puisque l'adresse locale est la même :
+    tu retrouves tes préférences en passant de l'une à l'autre.<br>
+    Choisis une version : elle se joue directement ici, sans rien installer. Le moteur Stockfish
+    reste dans ton navigateur et aucune donnée n'est envoyée.
+  </div>
+
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <p><b>Détail des correctifs :</b> <a href="Versions.md">Versions.md</a> ·
+     <a href="Versions.txt">Versions.txt</a> (lisible dans le Bloc-notes).</p>
+  <p>Chaque page de version affiche un badge en bas à gauche pour revenir à ce sélecteur.</p>
+</footer>
+
+<script id="verData" type="application/json">[
+  {
+    "v": "v1.7",
+    "theme": "Ouvertures et paliers Elo",
+    "items": [
+      "Ouverture choisie pour les Blancs et pour les Noirs",
+      "Index illustré : diagrammes, description et variantes",
+      "Plateau personnalisable : 4 thèmes, coordonnées, dernier coup, points des coups légaux",
+      "Styles de jeu fiables, paliers Elo jusqu'à 3000, bot Maître"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share", "bot", "commentary", "sound", "resume", "memory", "versionsCard"],
+    "current": true
+  },
+  {
+    "v": "v1.6",
+    "theme": "Documentation et sélecteur de versions",
+    "items": [
+      "Historique complet des versions et correctifs",
+      "Sélecteur de versions jouables (cette page)",
+      "Numéro de version affiché, README et mode d'emploi"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share", "bot", "commentary", "sound", "resume", "memory", "versionsCard"]
+  },
+  {
+    "v": "v1.5",
+    "theme": "Mémoire de jeu",
+    "items": [
+      "Chaque partie contre le bot est mémorisée",
+      "Profil : ouverture favorite, phase faible, gaffes",
+      "Coach resserré et niveau du bot ajusté"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share", "bot", "commentary", "sound", "resume", "memory"]
+  },
+  {
+    "v": "v1.4",
+    "theme": "Bot vivant",
+    "items": [
+      "Commentaires du bot en français",
+      "Réactions à la qualité du coup, échec, mat",
+      "Réglage « Commentaires du bot »"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share", "bot", "commentary", "sound", "resume"]
+  },
+  {
+    "v": "v1.3",
+    "theme": "Pièces et performance",
+    "items": [
+      "Pièces cburnett intégrées en SVG",
+      "Une seule couche par pièce, zéro réseau",
+      "Glisser-déposer sans fantôme ni lenteur"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share", "bot", "sound", "resume"]
+  },
+  {
+    "v": "v1.2",
+    "theme": "PWA et diffusion",
+    "items": [
+      "Manifest, service worker, icônes",
+      "Dossier « Coach Echecs » et zip prêts à envoyer",
+      "Script pack.ps1"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share", "bot", "sound", "resume"]
+  },
+  {
+    "v": "v1.1",
+    "theme": "Correctifs de lancement",
+    "items": [
+      "Serveur local sans droits administrateur",
+      "Écran d'aide si index.html est ouvert directement",
+      "Guide SmartScreen / Smart App Control"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share", "bot", "sound", "resume"]
+  },
+  {
+    "v": "v1.0",
+    "theme": "Lancement Windows",
+    "items": [
+      "Petit serveur local et lanceur",
+      "Détection et réutilisation du port",
+      "Dossier autonome, prêt à envoyer"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share", "bot", "sound", "resume"]
+  },
+  {
+    "v": "v0.4",
+    "theme": "Bot et confort",
+    "items": [
+      "Mode 1 contre 1 et bot à 4 niveaux",
+      "Bot adapté au curseur Elo, sons",
+      "Reprise de la partie au lancement"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share", "bot", "sound", "resume"]
+  },
+  {
+    "v": "v0.3",
+    "theme": "Import et partage",
+    "items": [
+      "Import PGN et position FEN",
+      "Dernière partie chess.com terminée",
+      "Liens de partage, copie du PGN, résumé"
+    ],
+    "features": ["coach", "style", "analyzeGame", "importGame", "share"]
+  },
+  {
+    "v": "v0.2",
+    "theme": "Analyse et coach",
+    "items": [
+      "Notes des coups et badges sur l'échiquier",
+      "Précision, graphique, revue complète",
+      "Coach adapté au niveau Elo et styles de jeu"
+    ],
+    "features": ["coach", "style", "analyzeGame"]
+  },
+  {
+    "v": "v0.1",
+    "theme": "Prototype jouable",
+    "items": [
+      "Échiquier, clic et glisser-déposer, promotion",
+      "Stockfish 10 WASM, barre d'évaluation",
+      "Flèches, MultiPV et meilleur coup"
+    ],
+    "features": []
+  }
+]
+</script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById('verData').textContent || '[]');
+  var grid = document.getElementById('grid');
+  data.forEach(function (v) {
+    var card = document.createElement('article');
+    card.className = 'vcard' + (v.current ? ' current' : '');
+    var head = document.createElement('div');
+    head.className = 'vhead';
+    var num = document.createElement('span');
+    num.className = 'vnum';
+    num.textContent = v.v;
+    var theme = document.createElement('span');
+    theme.className = 'vtheme';
+    theme.textContent = v.theme;
+    head.appendChild(num);
+    head.appendChild(theme);
+    if (v.current) {
+      var now = document.createElement('span');
+      now.className = 'now';
+      now.textContent = 'actuelle';
+      head.appendChild(now);
+    }
+    var list = document.createElement('ul');
+    (v.items || []).forEach(function (t) {
+      var li = document.createElement('li');
+      li.textContent = t;
+      list.appendChild(li);
+    });
+    var play = document.createElement('a');
+    play.className = 'play';
+    play.href = 'versions/' + v.v + '.html';
+    play.textContent = '▶ Jouer ' + v.v;
+    card.appendChild(head);
+    card.appendChild(list);
+    card.appendChild(play);
+    grid.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>

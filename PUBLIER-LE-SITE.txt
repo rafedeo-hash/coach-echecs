@@ -1,0 +1,37 @@
+PUBLIER LE SITE COACH ÉCHECS
+============================
+
+Ce dossier est un site statique complet : page d'accueil = choix des versions,
+application (jeu.html) et les 12 versions jouables. Aucun serveur n'est nécessaire
+en ligne : le moteur Stockfish tourne dans le navigateur.
+
+Contenu à publier (tout le dossier, en gardant index.html à la racine) :
+  index.html            page d'accueil « toutes les versions »
+  jeu.html              application v1.7
+  versions/             v0.1 -> v1.7, jouables
+  Versions.md / .txt    historique
+  icônes + manifest
+
+OPTION 1 — Netlify Drop (le plus rapide, gratuit)
+  1. Va sur https://app.netlify.com/drop
+  2. Glisse le dossier « Coach-Echecs-Site » (ou le zip Coach-Echecs-Site.zip).
+  3. Une URL publique est créée en quelques secondes. Crée un compte gratuit
+     pour la conserver et pouvoir la mettre à jour.
+
+OPTION 2 — GitHub Pages (gratuit, URL stable)
+  1. Crée un dépôt public sur github.com.
+  2. Envoie le contenu de ce dossier (index.html à la racine).
+  3. Settings > Pages > Source : branche main, dossier / (root).
+  4. Le site sort sur https://<compte>.github.io/<depot>/
+
+OPTION 3 — Cloudflare Pages
+  1. https://pages.cloudflare.com > Upload assets.
+  2. Envoie le dossier ou le zip.
+
+MISE À JOUR
+  Remplace simplement les fichiers sur l'hébergeur (ou renvoie le dossier).
+  Les versions partagent les réglages du navigateur du visiteur.
+
+HORS LIGNE
+  Le dossier « Coach Echecs » reste la version à télécharger : lanceur Windows,
+  serveur local et mêmes versions. Le site n'en a pas besoin.

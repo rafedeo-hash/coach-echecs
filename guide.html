@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach Échecs — guide pour jouer</title>
+<link rel="icon" href="icon.ico" sizes="any">
+<meta name="theme-color" content="#0b0f17">
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#141c2b; --line:#263650; --text:#e9eefb; --muted:#8ba0c4;
+    --accent:#5fe3a1; --accent2:#63a4ff; --gold:#e3c05a; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(1200px 720px at 10% -16%, #1b2c49 0%, transparent 60%),
+      radial-gradient(900px 620px at 104% 4%, rgba(70,120,190,.16) 0%, transparent 62%),
+      var(--bg);
+    background-attachment:fixed;-webkit-font-smoothing:antialiased;line-height:1.62;
+  }
+  a{color:var(--accent)}
+  header{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:15px 24px;border-bottom:1px solid rgba(95,227,161,.14);
+    background:linear-gradient(180deg,rgba(18,27,43,.94),rgba(12,18,29,.8));
+    position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)
+  }
+  .logo{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:27px;
+    color:#7ee6b3;border:1px solid #31496c;
+    background:radial-gradient(circle at 32% 22%,rgba(95,227,161,.2),transparent 62%),linear-gradient(150deg,#223652,#101827 70%);
+    box-shadow:0 9px 22px rgba(0,0,0,.45)
+  }
+  header h1{margin:0;font-size:19px;font-weight:800;background:linear-gradient(90deg,#fff,#cfe0f6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{margin:2px 0 0;font-size:12px;color:#8ea5c8}
+  .spacer{flex:1}
+  .back{
+    padding:9px 14px;border-radius:999px;border:1px solid #2f4668;
+    background:linear-gradient(180deg,#1b2c47,#142138);color:#9fe9c3;
+    text-decoration:none;font-size:12.5px;font-weight:700;white-space:nowrap
+  }
+  .back:hover{background:linear-gradient(180deg,#243a5d,#192944);border-color:#46648f}
+  main{max-width:900px;margin:0 auto;padding:26px 24px 70px}
+  .intro{
+    border:1px solid #2b3d5c;border-left:3px solid rgba(95,227,161,.75);border-radius:14px;
+    padding:16px 18px;margin:0 0 26px;font-size:14px;color:#c6d4ec;
+    background:radial-gradient(420px 160px at 0% 0%,rgba(95,227,161,.08),transparent 70%),
+               linear-gradient(180deg,rgba(31,44,68,.6),rgba(18,26,41,.65))
+  }
+  h2{
+    font-size:17px;margin:34px 0 10px;padding-bottom:7px;border-bottom:1px solid #22304a;
+    display:flex;align-items:center;gap:9px
+  }
+  h2 .n{
+    width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:linear-gradient(180deg,#1f5a42,#153a2c);border:1px solid #2f7a5b;color:#b8f5d6
+  }
+  p{margin:8px 0}
+  ul{margin:8px 0 8px 20px;padding:0}
+  li{margin:5px 0}
+  b{color:#eef4ff}
+  em{color:#a9bdd8}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
+  .box{
+    background:linear-gradient(180deg,rgba(23,33,51,.97),rgba(15,23,36,.97));
+    border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:13px
+  }
+  .box h3{margin:0 0 6px;font-size:13.5px;color:#dfeafa}
+  .box p{margin:4px 0;color:#a9bdd8}
+  .k{
+    display:inline-block;padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:700;
+    background:#1b2740;border:1px solid #2f4668;color:#cfe0f6
+  }
+  .tip{
+    margin:14px 0;padding:11px 14px;border-radius:11px;font-size:12.8px;
+    border:1px solid rgba(227,192,90,.35);background:rgba(227,192,90,.07);color:#e8d9a8
+  }
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #22304a;vertical-align:top}
+  th{color:#9fb3d1;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+  .cta{
+    display:inline-block;margin:8px 8px 0 0;padding:11px 18px;border-radius:11px;text-decoration:none;
+    font-weight:700;font-size:13.5px;color:#062217;border:1px solid #34c98d;
+    background:linear-gradient(180deg,#3ad494,#1e9e6a)
+  }
+  .cta.alt{color:#cfe6ff;border-color:#2f4668;background:linear-gradient(180deg,#1b2c47,#142138)}
+  footer{max-width:900px;margin:0 auto;padding:0 24px 40px;font-size:12px;color:#6b7d9d}
+  a:focus-visible{outline:2px solid rgba(95,227,161,.55);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">♞</div>
+  <div>
+    <h1>Guide pour jouer</h1>
+    <p>Coach Échecs — analyse, entraînement et versions jouables</p>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="index.html">← Toutes les versions</a>
+  <a class="back" href="jeu.html">▶ Jouer maintenant</a>
+</header>
+
+<main>
+  <div class="intro">
+    Coach Échecs fonctionne <b>entièrement dans le navigateur</b> : le moteur Stockfish est embarqué,
+    aucune donnée ne part sur Internet. Choisis une version, joue un coup, et lis les conseils du coach.
+  </div>
+
+  <h2><span class="n">1</span>Choisir une version</h2>
+  <p>La page d'accueil liste <b>v0.1 → v1.7</b>. Chaque carte indique les fonctions de l'époque.
+     La <b>v1.7</b> est la plus complète : ouvertures, coach Elo, bot, mémoire, plateau personnalisable.</p>
+  <ul>
+    <li>Clique sur <b>▶ Jouer</b> pour ouvrir la version.</li>
+    <li>Le badge en bas à gauche (<b>vX.Y · changer de version</b>) ramène au choix.</li>
+    <li>Les versions partagent les réglages et la mémoire du navigateur.</li>
+  </ul>
+
+  <h2><span class="n">2</span>Jouer un coup</h2>
+  <ul>
+    <li><b>Clique</b> une pièce puis sa case d'arrivée, ou <b>glisse-dépose</b> la pièce.</li>
+    <li>Les points indiquent les coups légaux, les anneaux les prises.</li>
+    <li>Promotion : choisis dame, tour, fou ou cavalier.</li>
+    <li><span class="k">Nouvelle partie</span> remet le plateau à zéro ; l'orientation se change avec le bouton retourner ou <span class="k">F</span>.</li>
+  </ul>
+
+  <h2><span class="n">3</span>Lire l'analyse</h2>
+  <div class="grid">
+    <div class="box"><h3>Meilleur coup</h3><p>Le grand coup affiché est la suggestion du coach, avec son évaluation et la suite prévue.</p></div>
+    <div class="box"><h3>Barre d'évaluation</h3><p>Blanc vers le haut, Noir vers le bas. Au-delà de +1, un camp a un pion d'avance.</p></div>
+    <div class="box"><h3>Flèches</h3><p>La flèche verte montre le coup conseillé, les autres les alternatives classées.</p></div>
+    <div class="box"><h3>Notes</h3><p><b>★</b> excellent, <b>!</b> très bon, <b>?!</b> imprécision, <b>?</b> erreur, <b>??</b> gaffe.</p></div>
+  </div>
+
+  <h2><span class="n">4</span>Régler le coach</h2>
+  <p>Le niveau de précision et le curseur Elo déterminent la tolérance du coach : plus tu montes,
+     plus il exige le coup parfait.</p>
+  <ul>
+    <li><b>Simple / Solide / Précis / Parfait</b> : du coup le plus facile au meilleur absolu.</li>
+    <li><b>Paliers Elo</b> : Débutant 800, Club 1200, Confirmé 1600, Expert 2000, Maître 2400, Grand maître 2800 (curseur jusqu'à 3000).</li>
+    <li><b>Styles</b> : gagner vite, attaquer, éviter les sacrifices, garder les dames, éviter la nulle.
+        Ils orientent le choix sans jamais dépasser la tolérance du niveau.</li>
+  </ul>
+  <div class="tip">Débutant ? Laisse « Simple » et 800–1200 Elo : le coach propose des coups sains et faciles à comprendre.</div>
+
+  <h2><span class="n">5</span>Choisir une ouverture</h2>
+  <p>Dans la carte <b>Ouverture choisie</b>, sélectionne une théorie pour les Blancs et pour les Noirs.
+     Le bot la joue, le coach la conseille tant que la position suit la ligne.</p>
+  <ul>
+    <li><b>Index des ouvertures</b> : clique une ouverture pour voir son mini-échiquier, sa description,
+        sa ligne principale et une variante, puis « Choisir ».</li>
+    <li>Exemples : Italienne, Espagnole, Écossaise, Gambit dame, Anglaise ; Sicilienne, Française, Caro-Kann, Slave, Est-indienne.</li>
+    <li>La ligne <b>Théorie · …</b> indique le prochain coup de la théorie ; hors théorie, le moteur reprend la main.</li>
+  </ul>
+
+  <h2><span class="n">6</span>Jouer contre le bot ou à deux</h2>
+  <table>
+    <tr><th>Mode</th><th>Comment</th></tr>
+    <tr><td><b>1 contre 1</b></td><td>Désactive « Jouer contre le moteur » : vous jouez chacun votre tour, le coach souffle les coups.</td></tr>
+    <tr><td><b>Contre le bot</b></td><td>Active l'option : tu as les Blancs, le bot répond selon ton Elo (Débutant, Facile, Club, Fort, Maître).</td></tr>
+  </table>
+  <p>Les commentaires du bot peuvent être coupés ; ses réactions suivent la qualité de tes coups.</p>
+
+  <h2><span class="n">7</span>Personnaliser le plateau</h2>
+  <ul>
+    <li><b>4 thèmes</b> : classique, bois, océan, ardoise.</li>
+    <li><b>Coordonnées</b>, <b>dernier coup surligné</b> et <b>points des coups légaux</b> activables.</li>
+    <li>Tout est mémorisé pour la prochaine visite.</li>
+  </ul>
+
+  <h2><span class="n">8</span>Progression et mémoire</h2>
+  <p>Chaque partie contre le bot est analysée et mémorisée <b>sur ton appareil</b> : ouverture favorite,
+     phase faible, gaffes. Le coach resserre ses conseils et le bot ajuste son niveau (±400 Elo).
+     La carte <b>Mémoire de jeu</b> permet de consulter le détail ou d'effacer.</p>
+
+  <h2><span class="n">9</span>Importer, analyser, partager</h2>
+  <ul>
+    <li>Colle un <b>PGN</b> ou un <b>FEN</b>, ou importe une partie chess.com <b>terminée</b>.</li>
+    <li><b>Analyser toute la partie</b> : précision des deux camps, compteurs, graphique d'évaluation.</li>
+    <li><b>Partager</b> : lien de position ou de partie, copie et téléchargement du PGN.</li>
+  </ul>
+
+  <h2><span class="n">10</span>Bon usage</h2>
+  <div class="tip">
+    Cet outil est un coach d'analyse et d'entraînement. Utiliser une assistance moteur pendant une partie
+    en ligne contre un humain est interdit (triche) et peut faire fermer ton compte. Sers-t'en pour réviser
+    tes parties terminées, analyser des positions et t'entraîner contre les bots.
+  </div>
+
+  <p style="margin-top:26px">
+    <a class="cta" href="jeu.html">▶ Jouer la v1.7</a>
+    <a class="cta alt" href="index.html">Choisir une autre version</a>
+  </p>
+</main>
+
+<footer>
+  Coach Échecs · Stockfish 10 WASM embarqué · 100 % local · Guide v1.7
+</footer>
+</body>
+</html>
