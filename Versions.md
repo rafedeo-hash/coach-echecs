@@ -117,7 +117,7 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 - Plateau personnalisable : 4 thèmes (classique, bois, océan, ardoise), coordonnées,
   dernier coup surligné et points des coups légaux activables.
 - Dossier `Coach-Echecs-Site/` prêt à héberger : page d'accueil = choix des versions,
-  application dans `jeu.html`, instructions de publication incluses.
+  application dans `jeu.html`, guide dans `guide.html`, instructions de publication incluses.
 - Styles de jeu fiabilisés : bonus plafonnés à la tolérance du niveau, position saine
   jamais sacrifiée, sacrifices évités sauf nécessité.
 - Paliers Elo cliquables (Débutant → Grand maître), curseur étendu jusqu'à 3000.
