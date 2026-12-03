@@ -2653,6 +2653,7 @@ async function searchMateNow() {
     el.classList.add('none');
     el.textContent = 'Pas de mat forcé trouvé en 10 s — meilleur coup : ' + pvToSan(g.fen(), l.pv)[0] +
       ' (' + fmtScore(whiteScore(l, g.fen())) + ').';
+    maybeAnalyze(true);
     return;
   }
   const n = Math.abs(l.val);
@@ -2662,6 +2663,7 @@ async function searchMateNow() {
   el.textContent = (chk.ok ? '🎯 Mat forcé en ' + n + ' coups (vérifié)' : '🎯 Mat en ' + n + ' coups annoncé (ligne partielle)') +
     ' : ' + sans.slice(0, 7).join(' ') + (sans.length > 7 ? ' …' : '');
   if (chk.ok && !state.mateN && n <= 10) { state.mateN = n; $('#mateSelect').value = String(n); }
+  maybeAnalyze(true);
 }
 
 const BENCH_POS = [
@@ -2709,6 +2711,7 @@ async function runBench() {
   txt += 'Durée du test : ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s';
   out.textContent = txt;
   btn.disabled = false;
+  maybeAnalyze(true);
 }
 
 
