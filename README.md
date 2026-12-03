@@ -10,20 +10,25 @@ aucun compte, aucun serveur à installer.
 
 | Page | Contenu |
 |---|---|
-| [index.html](https://rafedeo-hash.github.io/coach-echecs/) | Choix de la version à jouer (v0.1 → v1.7) |
-| [guide.html](https://rafedeo-hash.github.io/coach-echecs/guide.html) | Guide pour jouer, en 10 étapes |
-| [jeu.html](https://rafedeo-hash.github.io/coach-echecs/jeu.html) | Application v1.7 (la plus complète) |
-| `versions/v1.7.html` | Version v1.7 seule (même code) |
-| `versions/v0.1.html` … | Les 12 jalons, jouables tels quels |
+| [index.html](https://rafedeo-hash.github.io/coach-echecs/) | Choix de la version à jouer (v0.1 → v1.8) |
+| [guide.html](https://rafedeo-hash.github.io/coach-echecs/guide.html) | Guide pour jouer, en 11 étapes |
+| [jeu.html](https://rafedeo-hash.github.io/coach-echecs/jeu.html) | Application v1.8 (la plus complète) |
+| `versions/v1.8.html` | Version v1.8 seule (même code) |
+| `versions/v0.1.html` … | Les 13 jalons, jouables tels quels |
 
-## Fonctions (v1.7)
+## Fonctions (v1.8)
 
+- **Moteur** : profondeur 40 et 30 s en « Maximum + », table de hachage 128 Mo, 5 niveaux d'analyse.
+- **Mat en N** : objectif de 1 à 10 coups ; le moteur cherche le mat forcé, l'affiche et le joue.
+  La ligne est **vérifiée** en la rejouant jusqu'à l'échec et mat réel, pas seulement évaluée.
+- **Mat le plus court** : dès qu'un mat existe, coach et bot jouent la ligne la plus rapide.
+- **Test de puissance** : mesure profondeur, nœuds/s et compare le profil v1.7 (d14) au v1.8 (d40).
 - **Coach** : suggestion du meilleur coup, notes (★ ! ?! ? ??), flèches, barre d'évaluation, précision.
 - **Ouvertures** : une théorie choisie pour les Blancs et pour les Noirs ; le bot la suit, le coach la conseille.
   Index illustré avec mini-échiquiers, descriptions et variantes.
 - **Styles** : gagner vite, attaquer, éviter les sacrifices, garder les dames, éviter la nulle —
   bornés par la tolérance du niveau, jamais au détriment de la position.
-- **Paliers Elo** : 800 → 2800 (curseur jusqu'à 3000), cinq niveaux de bot dont « Maître ».
+- **Paliers Elo** : 800 → 2800 (curseur jusqu'à 3000), six niveaux de bot jusqu'à « Maximum ».
 - **Plateau personnalisable** : 4 thèmes, coordonnées, dernier coup, points des coups légaux.
 - **Mémoire locale** : chaque partie nourrit un profil (ouvertures, phases faibles, gaffes), stocké dans le navigateur.
 - **Import / analyse / partage** : PGN, FEN, partie chess.com terminée, revue complète, lien de position.

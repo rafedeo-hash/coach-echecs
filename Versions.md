@@ -1,6 +1,6 @@
 # Coach Échecs — versions et correctifs
 
-Version actuelle : **v1.7** (1er décembre 2026)
+Version actuelle : **v1.8** (3 décembre 2026)
 
 Chantier : 26 novembre – 1er décembre 2026.
 Ce document reconstitue les jalons du projet et regroupe les correctifs par catégorie.
@@ -29,6 +29,7 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 | **v1.5** | Mémoire de jeu | Apprentissage local : chaque partie contre le bot est mémorisée, profil d'ouverture et de phase faible, coach et bot adaptés, historique et remise à zéro. |
 | **v1.6** | Documentation | Version affichée dans l'app, `VERSIONS.md`, mise à jour du README et du mode d'emploi. |
 | **v1.7** | Ouvertures & Elo | Ouverture choisie pour chaque couleur, index illustré (diagrammes, descriptions, variantes), plateau personnalisable (thèmes, coordonnées, dernier coup), styles fiables, paliers Elo jusqu'à 3000 et bot Maître. |
+| **v1.8** | Moteur & mat en N | Objectif de mat de 1 à 10 coups, mat le plus court vérifié par échec et mat réel, profondeur 40, table de hachage 128 Mo, bot Maximum et test de puissance intégré. |
 
 ---
 
@@ -119,11 +120,24 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 - Dossier `Coach-Echecs-Site/` prêt à héberger : page d'accueil = choix des versions,
   application dans `jeu.html`, guide dans `guide.html`, instructions de publication incluses.
 - **Site public (GitHub Pages)** : https://rafedeo-hash.github.io/coach-echecs/ —
-  les 12 versions et le guide se jouent en ligne, sans rien télécharger.
+  les 13 versions et le guide se jouent en ligne, sans rien télécharger.
 - Styles de jeu fiabilisés : bonus plafonnés à la tolérance du niveau, position saine
   jamais sacrifiée, sacrifices évités sauf nécessité.
 - Paliers Elo cliquables (Débutant → Grand maître), curseur étendu jusqu'à 3000.
 - Nouveau niveau de bot « Maître » (skill 20, profondeur 14).
+
+### v1.8 — Moteur maximum et mat en N
+- **Mat en N coups** : objectif de 1 à 10 coups choisi dans les réglages. Le moteur lance une
+  recherche de mat (`go mate`) et affiche le mat forcé sous le coup suggéré.
+- **Mat vérifié** : une ligne annoncée « mat » est rejouée coup par coup avec chess.js ; elle n'est
+  déclarée vérifiée que si la position finale est réellement un échec et mat.
+- **Mat le plus court toujours joué** : dès qu'un mat existe, le coach et le bot prennent la ligne
+  la plus rapide (plus de dépendance au style « gagner vite »).
+- **Puissance de calcul** : niveau « Maximum + » (profondeur 40, 30 s), table de hachage portée
+  de 64 à 128 Mo, temps de recherche du bot respecté sur les niveaux forts.
+- **Bot « Maximum »** : skill 20, profondeur 24, 9 s par coup.
+- **Test de puissance intégré** : mesure la profondeur, les nœuds/s et le score sur trois positions,
+  avec comparaison directe ancien profil (d14) / nouveau (d40) et vérification d'un mat en 1.
 
 ---
 
@@ -155,6 +169,7 @@ les fonctions apparues après elle. Les pages sont générées par `build-versio
 | v1.5 | + mémoire de jeu |
 | v1.6 | + carte des versions |
 | v1.7 | + ouvertures choisies et index illustré, paliers Elo 3000 |
+| v1.8 | + mat en N vérifié, profondeur 40, hash 128, bot Maximum, test de puissance |
 
 Ce ne sont pas des archives historiques octet pour octet : ce sont des **versions
 fonctionnelles** qui permettent de rejouer l'évolution de l'app. L'échiquier et le moteur sont
@@ -239,6 +254,16 @@ identiques partout.
 | Sacrifices involontaires | Aucun garde-fou | Filtre « éviter les sacrifices », prioritaire sauf s'il ne reste aucune alternative |
 | Elo plafonné à 2400 | Curseur et calcul bornés | Curseur 400–3000, paliers cliquables, palier « Grand maître », bot Maître |
 
+### 4.8 Moteur et mat
+
+| Problème | Cause | Correctif |
+|---|---|---|
+| Impossible de viser un mat en N | Aucune limite de mat | Commande `go mate` de Stockfish, objectif 1 à 10 coups, plafonnée dans le temps |
+| Mat annoncé mais ligne fausse ou tronquée | Le score seul ne prouve rien | Rejeu de la ligne avec chess.js ; « vérifié » seulement si la position finale est mat |
+| Mat plus long que nécessaire | Le plus court mat dépendait du style | Le plus court mat est toujours prioritaire, pour le coach comme pour le bot |
+| Bot fort qui jouait trop vite | Profondeur plafonnée à 14 | Niveau « Maximum » (d24, 9 s) et temps de recherche respecté |
+| Aucune mesure de la force | Pas d'indicateur | Test de puissance : profondeur, nœuds/s, comparaison d14 / d40, mat vérifié |
+
 ---
 
 ## 5. Limites connues
@@ -255,9 +280,9 @@ identiques partout.
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Application complète et autonome (v1.7) |
+| `index.html` | Application complète et autonome (v1.8) |
 | `Versions.html` | Sélecteur de versions jouables (v0.1 → v1.7) |
-| `versions/v0.1.html` … `v1.7.html` | Versions reconstituées, chacune autonome |
+| `versions/v0.1.html` … `v1.8.html` | Versions reconstituées, chacune autonome |
 | `Coach-Echecs-Site/` | Site statique prêt à héberger : accueil = choix des versions, `jeu.html` = app |
 | `server.ps1` | Serveur statique local (`TcpListener`) |
 | `lancer.ps1` | Détection du port, démarrage, ouverture du navigateur |

@@ -247,6 +247,12 @@
   .best-eval{font-size:22px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
   .best-pv{font-size:12.5px;color:#94a9c8;min-height:18px;line-height:1.5;word-break:break-word}
   .engine-meta{margin-top:8px;padding-top:8px;border-top:1px dashed #27364f;font-size:11.5px;color:#7e91b1;display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+  .mate-info{margin-top:8px;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.4;
+    background:rgba(95,227,161,.10);border:1px solid rgba(95,227,161,.35);color:#b7f5d5}
+  .mate-info.none{background:rgba(140,165,200,.08);border-color:#2b3d5c;color:#9fb3d1;font-weight:600}
+  .bench{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#0f1623;border:1px solid #263650;
+    font-size:11px;line-height:1.55;color:#a9c0dd;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;max-height:260px;overflow:auto}
+  .bench b{color:#8fe3b8}
 
   .lines{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
   .line{
@@ -658,6 +664,7 @@
         <span id="engineMeta">profondeur —</span>
         <span id="engineSpeed">—</span>
       </div>
+      <div class="mate-info hidden" id="mateInfo"></div>
       <button class="ghost-btn" id="btnAnalyzeNow" style="width:100%;margin-top:9px;display:none">🔍 Analyser cette position</button>
     </div>
 
@@ -744,6 +751,7 @@
           <option value="club" selected>Club</option>
           <option value="fort">Fort</option>
           <option value="maitre">Maître</option>
+          <option value="maximum">Maximum (plein régime)</option>
         </select>
       </div>
       <button class="ghost-btn" id="btnNewGame" style="width:100%;margin-top:10px">♻ Nouvelle partie</button>
@@ -879,8 +887,29 @@
           <option value="equilibre" selected>Équilibré (d16)</option>
           <option value="fort">Fort (d20)</option>
           <option value="max">Maximum (d26)</option>
+          <option value="extreme">Maximum + (d40 · 30 s)</option>
         </select>
       </div>
+      <div class="field" style="align-items:center">
+        <span style="font-size:13px;color:#c6d4ec;white-space:nowrap">Mat en</span>
+        <select id="mateSelect">
+          <option value="0">Sans contrainte</option>
+          <option value="1">1 coup</option>
+          <option value="2">2 coups</option>
+          <option value="3">3 coups</option>
+          <option value="4">4 coups</option>
+          <option value="5">5 coups</option>
+          <option value="6">6 coups</option>
+          <option value="8">8 coups</option>
+          <option value="10">10 coups</option>
+        </select>
+      </div>
+      <div class="field">
+        <button class="ghost-btn" id="btnFindMate">🎯 Chercher le mat</button>
+        <button class="ghost-btn" id="btnBench">📈 Test de puissance</button>
+      </div>
+      <div class="mate-info hidden" id="mateVerdict"></div>
+      <pre class="bench hidden" id="benchOut"></pre>
       <div class="field" style="align-items:center">
         <span style="font-size:13px;color:#c6d4ec;white-space:nowrap">Coups proposés</span>
         <select id="multiPvSelect">
@@ -917,8 +946,9 @@
       </div>
     </details>
     <details class="card" id="versionsCard">
-      <summary><span>Versions &amp; correctifs <span class="tag">v1.7</span></span></summary>
+      <summary><span>Versions &amp; correctifs <span class="tag">v1.8</span></span></summary>
       <div class="ver-list">
+        <div class="ver-row"><b>v1.8</b><span>Moteur renforcé : mat en N coups, mat le plus court vérifié, profondeur 40, hash 128, bot Maximum, test de puissance.</span></div>
         <div class="ver-row"><b>v1.7</b><span>Ouvertures choisies (Blancs/Noirs), styles fiables, paliers Elo jusqu'à 3000 et bot Maître.</span></div>
         <div class="ver-row"><b>v1.6</b><span>Documentation : numéro de version, VERSIONS.md, README et mode d'emploi.</span></div>
         <div class="ver-row"><b>v1.5</b><span>Mémoire de jeu : profil, ouverture favorite, phase faible, coach et bot adaptés.</span></div>
@@ -970,11 +1000,11 @@ var Chess=function(r){var e="b",n="w",t=-1,o="p",i="b",f="k",u="rnbqkbnr/ppppppp
 
 /* ------------------------------------------------------------
    Version et profil de fonctions.
-   Sans injection, l'application est la version complète (v1.7).
+   Sans injection, l'application est la version complète (v1.8).
    build-versions.ps1 injecte APP_VERSION / APP_FEATURES / APP_HUB
    avant ce script pour reconstituer les versions précédentes.
    ------------------------------------------------------------ */
-const APP_VERSION = window.APP_VERSION || 'v1.7';
+const APP_VERSION = window.APP_VERSION || 'v1.8';
 const VFEAT = Object.assign({
   coach: true, style: true, analyzeGame: true,
   importGame: true, share: true, bot: true,
@@ -990,17 +1020,19 @@ const LEVELS = {
   rapide:    { depth: 12, time: 1200 },
   equilibre: { depth: 16, time: 3500 },
   fort:      { depth: 20, time: 8000 },
-  max:       { depth: 26, time: 20000 }
+  max:       { depth: 26, time: 20000 },
+  extreme:   { depth: 40, time: 30000 }
 };
 const ARROW_COLORS = ['#4ade80', '#63a4ff', '#fbbf24'];
 
-// niveaux du bot d'entraînement (Skill Level UCI + profondeur)
+// niveaux du bot d'entraînement (Skill Level UCI + profondeur + temps)
 const BOT_LEVELS = {
   debutant: { skill: 0,  depth: 2 },
   facile:   { skill: 5,  depth: 4 },
   club:     { skill: 10, depth: 8 },
   fort:     { skill: 16, depth: 12 },
-  maitre:   { skill: 20, depth: 14 }
+  maitre:   { skill: 20, depth: 14 },
+  maximum:  { skill: 20, depth: 24, time: 9000 }
 };
 
 // petites phrases du bot (mode « contre le moteur »)
@@ -1243,6 +1275,7 @@ const state = {
     boardTheme: 'classique'
   },
   multiPV: 3,
+  mateN: 0,
   snap: null,
   analyzing: false,
   gameEvals: null,
@@ -1822,7 +1855,7 @@ class Engine {
 
     const readyPromise = new Promise((res) => { this._readyRes = res; });
     this.send('uci');
-    this.send('setoption name Hash value 64');
+    this.send('setoption name Hash value 128');
     this.send('setoption name UCI_AnalyseMode value true');
     this.send('setoption name MultiPV value 3');
     this.send('isready');
@@ -1910,7 +1943,12 @@ class Engine {
       this.send('setoption name Skill Level value ' + (opts.skill === undefined ? 20 : opts.skill));
       this.send('setoption name MultiPV value ' + (opts.multiPV || 3));
       this.send('position fen ' + fen);
-      this.send('go depth ' + (opts.depth || 16) + (opts.movetime ? ' movetime ' + opts.movetime : ''));
+      // « go mate N » : le moteur cherche un mat forcé en N coups (plafonné dans le temps)
+      if (opts.mate) {
+        this.send('go mate ' + opts.mate + ' movetime ' + (opts.movetime || 6000));
+      } else {
+        this.send('go depth ' + (opts.depth || 16) + (opts.movetime ? ' movetime ' + opts.movetime : ''));
+      }
     });
   }
 }
@@ -1936,6 +1974,24 @@ function pvToSan(fen, pv) {
   if (sanCache.size > 800) sanCache.clear();
   sanCache.set(key, out);
   return out;
+}
+
+/* vérifie qu'une ligne annoncée « mat » aboutit vraiment à un échec et mat */
+function verifyMate(fen, pv, n) {
+  try {
+    const g = new Chess(fen);
+    let plies = 0;
+    for (const u of pv) {
+      if (plies >= 2 * n) break;
+      const mv = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u.length > 4 ? u[4] : 'q' });
+      if (!mv) return { ok: false, plies };
+      plies++;
+      if (g.in_checkmate()) return { ok: true, plies };
+    }
+    return { ok: false, plies };
+  } catch (e) {
+    return { ok: false, plies: 0 };
+  }
 }
 
 function whiteScore(line, fen) {
@@ -2183,9 +2239,8 @@ function pickSuggestion(snap) {
   const p = state.prefs;
   const best = snap.lines[0];
 
-  // position de mat : on garde le mat le plus court si l'option est active
+  // position de mat : on joue toujours le mat le plus court (gagner le plus vite possible)
   if (best.kind === 'mate') {
-    if (!p.fastWin) return 0;
     let idx = 0;
     let dist = Math.abs(best.val);
     snap.lines.forEach((l, i) => {
@@ -2326,6 +2381,29 @@ function renderAnalysis() {
   $('#engineMeta').textContent = 'profondeur ' + snap.depth + ' · ' + Math.round(snap.nodes / 1000) + 'k nœuds';
   $('#engineSpeed').textContent = snap.nps ? Math.round(snap.nps / 1000) + ' kn/s' : '';
   $('#lineCount').textContent = snap.lines.length + ' ligne' + (snap.lines.length > 1 ? 's' : '');
+
+  // verdict de mat (toujours prioritaire : gagner le plus vite possible)
+  const mateEl = $('#mateInfo');
+  if (mateEl) {
+    const sign = snap.turn === 'w' ? 1 : -1;
+    const ml = snap.lines.find((l) => l.kind === 'mate' && l.val * sign > 0);
+    if (ml) {
+      const n = Math.abs(ml.val);
+      const chk = verifyMate(snap.fen, ml.pv, n);
+      const goal = state.mateN;
+      const goalTxt = goal ? (n <= goal ? ' · objectif ≤ ' + goal + ' tenu' : ' · objectif ≤ ' + goal + ' non tenu') : '';
+      mateEl.classList.remove('hidden', 'none');
+      mateEl.textContent = (chk.ok
+        ? '🎯 Mat forcé en ' + n + ' coup' + (n > 1 ? 's' : '') + ' — ligne vérifiée'
+        : '🎯 Mat en ' + n + ' coup' + (n > 1 ? 's' : '') + ' annoncé (ligne partielle)') + goalTxt;
+    } else if (state.mateN) {
+      mateEl.classList.remove('hidden');
+      mateEl.classList.add('none');
+      mateEl.textContent = 'Aucun mat forcé en ' + state.mateN + ' coups pour l\'instant — le moteur cherche encore.';
+    } else {
+      mateEl.classList.add('hidden');
+    }
+  }
 
   const prob = winProb(snap.lines[0].score);
   $('#evalFill').style.height = Math.min(97, Math.max(3, prob * 100)) + '%';
@@ -2521,9 +2599,12 @@ async function runAnalysis() {
   setStatus('Analyse en cours…', 'busy');
 
   const lvl = LEVELS[state.level] || LEVELS.equilibre;
+  const opts = state.mateN
+    ? { mate: state.mateN, movetime: Math.min(lvl.time || 6000, 15000), multiPV: state.multiPV }
+    : { depth: lvl.depth, movetime: lvl.time, multiPV: state.multiPV };
   const res = await engine.analyze(
     g.fen(),
-    { depth: lvl.depth, movetime: lvl.time, multiPV: state.multiPV },
+    opts,
     (snap) => {
       if (id !== analysisId) return;
       pendingSnap = snap;
@@ -2553,8 +2634,85 @@ async function runAnalysis() {
 }
 
 /* ============================================================
-   Actions sur l'échiquier
+   Mat forcé et test de puissance
    ============================================================ */
+let mateToken = 0;
+
+async function searchMateNow() {
+  if (!engine.ready) { toast('Le moteur démarre encore.'); return; }
+  const g = positionAt(state.ply);
+  if (g.game_over()) { toast('La partie est terminée.'); return; }
+  const el = $('#mateVerdict');
+  el.classList.remove('hidden', 'none');
+  el.textContent = 'Recherche du mat le plus court… (10 s max)';
+  const token = ++mateToken;
+  const res = await engine.analyze(g.fen(), { mate: 10, movetime: 10000, multiPV: 1 });
+  if (token !== mateToken) return;
+  if (!res || !res.lines.length) { el.classList.add('none'); el.textContent = 'Aucun résultat du moteur.'; return; }
+  const l = res.lines[0];
+  if (l.kind !== 'mate') {
+    el.classList.add('none');
+    el.textContent = 'Pas de mat forcé trouvé en 10 s — meilleur coup : ' + pvToSan(g.fen(), l.pv)[0] +
+      ' (' + fmtScore(whiteScore(l, g.fen())) + ').';
+    return;
+  }
+  const n = Math.abs(l.val);
+  const chk = verifyMate(g.fen(), l.pv, n);
+  const sans = pvToSan(g.fen(), l.pv);
+  el.classList.remove('none');
+  el.textContent = (chk.ok ? '🎯 Mat forcé en ' + n + ' coups (vérifié)' : '🎯 Mat en ' + n + ' coups annoncé (ligne partielle)') +
+    ' : ' + sans.slice(0, 7).join(' ') + (sans.length > 7 ? ' …' : '');
+  if (chk.ok && !state.mateN && n <= 10) { state.mateN = n; $('#mateSelect').value = String(n); }
+}
+
+const BENCH_POS = [
+  { name: 'Tactique milieu', fen: 'r1bq1rk1/pp2ppbp/2np1np1/8/2PNP3/2N1BP2/PP2B1PP/R2Q1RK1 w - - 0 10' },
+  { name: 'Finale tour', fen: '8/5pk1/6p1/8/8/5PK1/5P2/5R2 w - - 0 1' },
+  { name: 'Mat en 1', fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1' }
+];
+
+async function runBench() {
+  const out = $('#benchOut');
+  const btn = $('#btnBench');
+  if (!engine.ready) { toast('Le moteur démarre encore.'); return; }
+  btn.disabled = true;
+  out.classList.remove('hidden');
+  const t0 = Date.now();
+  let txt = 'Test de puissance — ' + new Date().toLocaleTimeString('fr-FR') + '\n';
+  txt += 'v1.7 = ancien profil (arrêt à d14) · v1.8 = nouveau (d40, 2,5 s par position)\n\n';
+  const depths = { old: [], nu: [] };
+  for (const p of BENCH_POS) {
+    out.textContent = txt + '… ' + p.name;
+    const fen = p.fen;
+    const oldR = await engine.analyze(fen, { depth: 14, multiPV: 1 });
+    const nuR = await engine.analyze(fen, { depth: 40, movetime: 2500, multiPV: 1 });
+    const line = (r) => {
+      const l = r && r.lines[0];
+      const sc = l ? fmtScore(whiteScore(l, fen)) : '—';
+      const san = l ? (pvToSan(fen, l.pv)[0] || '—') : '—';
+      const mate = l && l.kind === 'mate' ? ' · mat ' + Math.abs(l.val) : '';
+      return { d: r ? r.depth : 0, kn: r ? Math.round(r.nps / 1000) : 0, sc, san: san + mate };
+    };
+    const o = line(oldR), n2 = line(nuR);
+    depths.old.push(o.d); depths.nu.push(n2.d);
+    txt += p.name + '\n';
+    txt += '  v1.7  d' + o.d + '  ' + o.kn + ' kn/s  ' + o.sc + '  ' + o.san + '\n';
+    txt += '  v1.8  d' + n2.d + '  ' + n2.kn + ' kn/s  ' + n2.sc + '  ' + n2.san + '\n';
+  }
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const mateCheck = await engine.analyze(BENCH_POS[2].fen, { mate: 2, movetime: 2000, multiPV: 1 });
+  const ml = mateCheck && mateCheck.lines[0];
+  const ok = ml && ml.kind === 'mate' && verifyMate(BENCH_POS[2].fen, ml.pv, Math.abs(ml.val)).ok;
+  txt += '\nProfondeur moyenne : v1.7 d' + avg(depths.old).toFixed(1) +
+    ' → v1.8 d' + avg(depths.nu).toFixed(1) +
+    '  (+' + (avg(depths.nu) - avg(depths.old)).toFixed(1) + ')\n';
+  txt += 'Mat en 1 détecté et vérifié : ' + (ok ? 'oui' : 'non') + '\n';
+  txt += 'Durée du test : ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+  out.textContent = txt;
+  btn.disabled = false;
+}
+
+
 function attemptMove(from, to) {
   const g = positionAt(state.ply);
   const legal = g.moves({ square: from, verbose: true }).filter((m) => m.to === to);
@@ -3115,7 +3273,10 @@ function maybeBotMove() {
       return;
     }
 
-    const res = await engine.analyze(fen, { depth: lvl.depth, multiPV: 1, skill: lvl.skill });
+    const botOpts = state.mateN
+      ? { mate: state.mateN, movetime: Math.min(lvl.time || 6000, 8000), multiPV: 1, skill: lvl.skill }
+      : { depth: lvl.depth, movetime: lvl.time, multiPV: 1, skill: lvl.skill };
+    const res = await engine.analyze(fen, botOpts);
     if (token !== botToken) return;
     state.bot.thinking = false;
     if (!res || !res.lines.length || positionAt(state.ply).fen() !== fen) { maybeAnalyze(true); return; }
@@ -3364,6 +3525,16 @@ function bindEvents() {
     localStorage.setItem('cc.multiPV', String(state.multiPV));
     maybeAnalyze(true);
   });
+
+  $('#mateSelect').addEventListener('change', (e) => {
+    state.mateN = +e.target.value || 0;
+    localStorage.setItem('cc.mateN', String(state.mateN));
+    renderAnalysis();
+    maybeAnalyze(true);
+  });
+
+  $('#btnFindMate').onclick = () => searchMateNow();
+  $('#btnBench').onclick = () => runBench();
 
   $('#coachLevel').addEventListener('change', (e) => {
     state.coach = e.target.value;
@@ -3773,6 +3944,8 @@ function restoreSettings() {
   if (lvl && LEVELS[lvl]) { state.level = lvl; $('#levelSelect').value = lvl; }
   const mpv = parseInt(localStorage.getItem('cc.multiPV') || '0', 10);
   if (mpv >= 1 && mpv <= 5) { state.multiPV = mpv; $('#multiPvSelect').value = String(mpv); }
+  const mateN = parseInt(localStorage.getItem('cc.mateN') || '0', 10);
+  if (mateN >= 0 && mateN <= 10) { state.mateN = mateN; $('#mateSelect').value = String(mateN); }
   const auto = localStorage.getItem('cc.auto');
   if (auto === '0') { state.autoAnalyze = false; $('#autoToggle').checked = false; $('#btnAnalyzeNow').style.display = ''; }
   const arrows = localStorage.getItem('cc.arrows');

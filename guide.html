@@ -110,8 +110,8 @@
   </div>
 
   <h2><span class="n">1</span>Choisir une version</h2>
-  <p>La page d'accueil liste <b>v0.1 → v1.7</b>. Chaque carte indique les fonctions de l'époque.
-     La <b>v1.7</b> est la plus complète : ouvertures, coach Elo, bot, mémoire, plateau personnalisable.</p>
+  <p>La page d'accueil liste <b>v0.1 → v1.8</b>. Chaque carte indique les fonctions de l'époque.
+     La <b>v1.8</b> est la plus complète : ouvertures, coach Elo, bot, mémoire, plateau personnalisable.</p>
   <ul>
     <li>Clique sur <b>▶ Jouer</b> pour ouvrir la version.</li>
     <li>Le badge en bas à gauche (<b>vX.Y · changer de version</b>) ramène au choix.</li>
@@ -145,7 +145,23 @@
   </ul>
   <div class="tip">Débutant ? Laisse « Simple » et 800–1200 Elo : le coach propose des coups sains et faciles à comprendre.</div>
 
-  <h2><span class="n">5</span>Choisir une ouverture</h2>
+  <h2><span class="n">5</span>Moteur, mat en N et puissance</h2>
+  <p>La carte <b>Réglages du moteur</b> règle la force de calcul et l'objectif de mat.</p>
+  <ul>
+    <li><b>Niveau</b> : Rapide (d12) → Équilibré (d16) → Fort (d20) → Maximum (d26) → <b>Maximum +</b> (d40, 30 s).</li>
+    <li><b>Mat en</b> : choisis 1 à 10 coups. Le moteur cherche un mat forcé dans cette limite et l'affiche
+        sous le coup suggéré. Sans contrainte, il joue simplement le meilleur coup.</li>
+    <li><b>Mat le plus court</b> : dès qu'un mat existe, le coach et le bot jouent la ligne la plus rapide,
+        et la ligne est <b>vérifiée</b> en rejouant les coups jusqu'à l'échec et mat réel.</li>
+    <li><b>🎯 Chercher le mat</b> : analyse la position 10 s et annonce le mat forcé le plus court, coup par coup.</li>
+    <li><b>📈 Test de puissance</b> : mesure en direct la profondeur atteinte, les nœuds/s et compare
+        l'ancien profil (d14) au nouveau (d40).</li>
+    <li><b>Niveau du bot</b> : Débutant → Maître → <b>Maximum</b> (plein régime, 9 s par coup).</li>
+  </ul>
+  <div class="tip">Un mat annoncé « vérifié » a été rejoué jusqu'à l'échec et mat par l'application : la ligne est fiable,
+    pas seulement une évaluation du moteur.</div>
+
+  <h2><span class="n">6</span>Choisir une ouverture</h2>
   <p>Dans la carte <b>Ouverture choisie</b>, sélectionne une théorie pour les Blancs et pour les Noirs.
      Le bot la joue, le coach la conseille tant que la position suit la ligne.</p>
   <ul>
@@ -155,7 +171,7 @@
     <li>La ligne <b>Théorie · …</b> indique le prochain coup de la théorie ; hors théorie, le moteur reprend la main.</li>
   </ul>
 
-  <h2><span class="n">6</span>Jouer contre le bot ou à deux</h2>
+  <h2><span class="n">7</span>Jouer contre le bot ou à deux</h2>
   <table>
     <tr><th>Mode</th><th>Comment</th></tr>
     <tr><td><b>1 contre 1</b></td><td>Désactive « Jouer contre le moteur » : vous jouez chacun votre tour, le coach souffle les coups.</td></tr>
@@ -163,26 +179,26 @@
   </table>
   <p>Les commentaires du bot peuvent être coupés ; ses réactions suivent la qualité de tes coups.</p>
 
-  <h2><span class="n">7</span>Personnaliser le plateau</h2>
+  <h2><span class="n">8</span>Personnaliser le plateau</h2>
   <ul>
     <li><b>4 thèmes</b> : classique, bois, océan, ardoise.</li>
     <li><b>Coordonnées</b>, <b>dernier coup surligné</b> et <b>points des coups légaux</b> activables.</li>
     <li>Tout est mémorisé pour la prochaine visite.</li>
   </ul>
 
-  <h2><span class="n">8</span>Progression et mémoire</h2>
+  <h2><span class="n">9</span>Progression et mémoire</h2>
   <p>Chaque partie contre le bot est analysée et mémorisée <b>sur ton appareil</b> : ouverture favorite,
      phase faible, gaffes. Le coach resserre ses conseils et le bot ajuste son niveau (±400 Elo).
      La carte <b>Mémoire de jeu</b> permet de consulter le détail ou d'effacer.</p>
 
-  <h2><span class="n">9</span>Importer, analyser, partager</h2>
+  <h2><span class="n">10</span>Importer, analyser, partager</h2>
   <ul>
     <li>Colle un <b>PGN</b> ou un <b>FEN</b>, ou importe une partie chess.com <b>terminée</b>.</li>
     <li><b>Analyser toute la partie</b> : précision des deux camps, compteurs, graphique d'évaluation.</li>
     <li><b>Partager</b> : lien de position ou de partie, copie et téléchargement du PGN.</li>
   </ul>
 
-  <h2><span class="n">10</span>Bon usage</h2>
+  <h2><span class="n">11</span>Bon usage</h2>
   <div class="tip">
     Cet outil est un coach d'analyse et d'entraînement. Utiliser une assistance moteur pendant une partie
     en ligne contre un humain est interdit (triche) et peut faire fermer ton compte. Sers-t'en pour réviser
@@ -190,13 +206,13 @@
   </div>
 
   <p style="margin-top:26px">
-    <a class="cta" href="jeu.html">▶ Jouer la v1.7</a>
+    <a class="cta" href="jeu.html">▶ Jouer la v1.8</a>
     <a class="cta alt" href="index.html">Choisir une autre version</a>
   </p>
 </main>
 
 <footer>
-  Coach Échecs · Stockfish 10 WASM embarqué · 100 % local · Guide v1.7
+  Coach Échecs · Stockfish 10 WASM embarqué · 100 % local · Guide v1.8
 </footer>
 </body>
 </html>
