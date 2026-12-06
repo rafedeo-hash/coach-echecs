@@ -110,8 +110,8 @@
   </div>
 
   <h2><span class="n">1</span>Choisir une version</h2>
-  <p>La page d'accueil liste <b>v0.1 → v1.8</b>. Chaque carte indique les fonctions de l'époque.
-     La <b>v1.8</b> est la plus complète : ouvertures, coach Elo, bot, mémoire, plateau personnalisable.</p>
+  <p>La page d'accueil liste <b>v0.1 → v1.9</b>. Chaque carte indique les fonctions de l'époque.
+     La <b>v1.9</b> est la plus complète : suggestions express, ouvertures, coach Elo, bot, mémoire, plateau personnalisable.</p>
   <ul>
     <li>Clique sur <b>▶ Jouer</b> pour ouvrir la version.</li>
     <li>Le badge en bas à gauche (<b>vX.Y · changer de version</b>) ramène au choix.</li>
@@ -128,9 +128,9 @@
 
   <h2><span class="n">3</span>Lire l'analyse</h2>
   <div class="grid">
-    <div class="box"><h3>Meilleur coup</h3><p>Le grand coup affiché est la suggestion du coach, avec son évaluation et la suite prévue.</p></div>
+    <div class="box"><h3>Meilleur coup</h3><p>Le grand coup affiché est la suggestion du coach, avec son évaluation et la suite prévue. Il apparaît en moins d'une seconde et reste verrouillé pendant que le moteur affine.</p></div>
     <div class="box"><h3>Barre d'évaluation</h3><p>Blanc vers le haut, Noir vers le bas. Au-delà de +1, un camp a un pion d'avance.</p></div>
-    <div class="box"><h3>Flèches</h3><p>La flèche verte montre le coup conseillé, les autres les alternatives classées.</p></div>
+    <div class="box"><h3>Flèche</h3><p>Une seule flèche bleue : ton dernier coup. Le moteur n'en dessine plus, ses lignes restent dans le panneau.</p></div>
     <div class="box"><h3>Notes</h3><p><b>★</b> excellent, <b>!</b> très bon, <b>?!</b> imprécision, <b>?</b> erreur, <b>??</b> gaffe.</p></div>
   </div>
 
@@ -148,7 +148,8 @@
   <h2><span class="n">5</span>Moteur, mat en N et puissance</h2>
   <p>La carte <b>Réglages du moteur</b> règle la force de calcul et l'objectif de mat.</p>
   <ul>
-    <li><b>Niveau</b> : Rapide (d12) → Équilibré (d16) → Fort (d20) → Maximum (d26) → <b>Maximum +</b> (d40, 30 s).</li>
+    <li><b>Niveau</b> : Rapide (d12) → Équilibré (d16) → Fort (d20) → Maximum (d26) → <b>Maximum +</b> (d40).
+        L'analyse vivante est écourtée (0,7 à 2,3 s) : la suggestion sort dès la profondeur 12, puis ne bouge plus.</li>
     <li><b>Mat en</b> : choisis 1 à 10 coups. Le moteur cherche un mat forcé dans cette limite et l'affiche
         sous le coup suggéré. Sans contrainte, il joue simplement le meilleur coup.</li>
     <li><b>Mat le plus court</b> : dès qu'un mat existe, le coach et le bot jouent la ligne la plus rapide,
@@ -206,13 +207,13 @@
   </div>
 
   <p style="margin-top:26px">
-    <a class="cta" href="jeu.html">▶ Jouer la v1.8</a>
+    <a class="cta" href="jeu.html">▶ Jouer la v1.9</a>
     <a class="cta alt" href="index.html">Choisir une autre version</a>
   </p>
 </main>
 
 <footer>
-  Coach Échecs · Stockfish 10 WASM embarqué · 100 % local · Guide v1.8
+  Coach Échecs · Stockfish 10 WASM embarqué · 100 % local · Guide v1.9
 </footer>
 </body>
 </html>

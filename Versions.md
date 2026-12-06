@@ -1,6 +1,6 @@
 # Coach Échecs — versions et correctifs
 
-Version actuelle : **v1.8** (3 décembre 2026)
+Version actuelle : **v1.9** (6 décembre 2026)
 
 Chantier : 26 novembre – 1er décembre 2026.
 Ce document reconstitue les jalons du projet et regroupe les correctifs par catégorie.
@@ -30,6 +30,7 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 | **v1.6** | Documentation | Version affichée dans l'app, `VERSIONS.md`, mise à jour du README et du mode d'emploi. |
 | **v1.7** | Ouvertures & Elo | Ouverture choisie pour chaque couleur, index illustré (diagrammes, descriptions, variantes), plateau personnalisable (thèmes, coordonnées, dernier coup), styles fiables, paliers Elo jusqu'à 3000 et bot Maître. |
 | **v1.8** | Moteur & mat en N | Objectif de mat de 1 à 10 coups, mat le plus court vérifié par échec et mat réel, profondeur 40, table de hachage 128 Mo, bot Maximum et test de puissance intégré. |
+| **v1.9** | Suggestions express | Analyse vivante écourtée et coup verrouillé : suggestion en moins d'une seconde. Une seule flèche bleue pour ton dernier coup, plus aucune flèche du moteur. Clic sur l'échiquier : le moteur se libère avant le coup. |
 
 ---
 
@@ -120,7 +121,7 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 - Dossier `Coach-Echecs-Site/` prêt à héberger : page d'accueil = choix des versions,
   application dans `jeu.html`, guide dans `guide.html`, instructions de publication incluses.
 - **Site public (GitHub Pages)** : https://rafedeo-hash.github.io/coach-echecs/ —
-  les 13 versions et le guide se jouent en ligne, sans rien télécharger.
+  les 14 versions et le guide se jouent en ligne, sans rien télécharger.
 - Styles de jeu fiabilisés : bonus plafonnés à la tolérance du niveau, position saine
   jamais sacrifiée, sacrifices évités sauf nécessité.
 - Paliers Elo cliquables (Débutant → Grand maître), curseur étendu jusqu'à 3000.
@@ -139,6 +140,21 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 - **Test de puissance intégré** : mesure la profondeur, les nœuds/s et le score sur trois positions,
   avec comparaison directe ancien profil (d14) / nouveau (d40) et vérification d'un mat en 1.
 
+### v1.9 — Suggestions express et flèche personnelle
+- **Analyse vivante plus rapide** : le budget passe de 8–30 s à 1,5–2,3 s selon le niveau.
+  La suggestion apparaît dès la profondeur 12 (environ 0,3–0,7 s) au lieu d'attendre la fin.
+- **Coup verrouillé** : une fois fiable, le coup conseillé ne change plus pendant que le moteur
+  affine ; il n'est remplacé que si un autre coup devient nettement meilleur (> 25 centipions)
+  ou si un mat apparaît.
+- **Zéro flèche moteur** : la couche SVG ne contient plus qu'une flèche bleue, celle de ton
+  dernier coup. Les lignes du moteur restent dans le panneau, plus sur l'échiquier.
+- **Moins de nœuds** : la flèche n'est reconstruite que si elle change (au lieu de l'être à chaque
+  information du moteur), et le panneau est vidé dès qu'une nouvelle position est analysée.
+- **Réactivité** : un clic sur l'échiquier envoie `stop` au moteur avant le coup ; l'analyse
+  suivante démarre sans attendre la fin de la précédente.
+- **Tour du bot** : aucune analyse n'est lancée pendant qu'il réfléchit (moins de calcul inutile,
+  pas de coup du bot dévoilé) ; l'analyse reprend dès qu'il a joué.
+
 ---
 
 ## 3. Versions jouables
@@ -147,7 +163,7 @@ Toutes les versions décrites ci-dessus sont **jouables** dans l'application liv
 
 - **Dans l'app** : bouton « 🗂 Versions jouables » en haut de la page, ou carte
   « Versions & correctifs » → lien vers le sélecteur.
-- **Sélecteur** : `Versions.html` liste v0.1 → v1.6 avec le thème et les fonctions de chaque
+- **Sélecteur** : `Versions.html` liste v0.1 → v1.9 avec le thème et les fonctions de chaque
   version. Un clic ouvre la version choisie.
 - **Retour** : chaque page de version affiche en bas à gauche un badge
   « vX.Y · changer de version ».
@@ -170,6 +186,7 @@ les fonctions apparues après elle. Les pages sont générées par `build-versio
 | v1.6 | + carte des versions |
 | v1.7 | + ouvertures choisies et index illustré, paliers Elo 3000 |
 | v1.8 | + mat en N vérifié, profondeur 40, hash 128, bot Maximum, test de puissance |
+| v1.9 | + suggestion verrouillée, analyse écourtée, flèche du joueur uniquement |
 
 Ce ne sont pas des archives historiques octet pour octet : ce sont des **versions
 fonctionnelles** qui permettent de rejouer l'évolution de l'app. L'échiquier et le moteur sont
@@ -280,9 +297,9 @@ identiques partout.
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Application complète et autonome (v1.8) |
-| `Versions.html` | Sélecteur de versions jouables (v0.1 → v1.7) |
-| `versions/v0.1.html` … `v1.8.html` | Versions reconstituées, chacune autonome |
+| `index.html` | Application complète et autonome (v1.9) |
+| `Versions.html` | Sélecteur de versions jouables (v0.1 → v1.9) |
+| `versions/v0.1.html` … `v1.9.html` | Versions reconstituées, chacune autonome |
 | `Coach-Echecs-Site/` | Site statique prêt à héberger : accueil = choix des versions, `jeu.html` = app |
 | `server.ps1` | Serveur statique local (`TcpListener`) |
 | `lancer.ps1` | Détection du port, démarrage, ouverture du navigateur |

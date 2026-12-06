@@ -600,7 +600,7 @@
     </div>
   </div>
   <div class="top-actions">
-    <a class="top-link" id="hubLink" href="Versions.html" title="Jouer une version précédente">🗂 Versions jouables</a>
+    <a class="top-link" id="hubLink" href="index.html" title="Jouer une version précédente">🗂 Versions jouables</a>
     <a class="top-link" id="guideLink" href="guide.html" title="Guide pour jouer">📖 Guide</a>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">Démarrage du moteur…</span></div>
   </div>
@@ -647,7 +647,7 @@
       <summary>Comment ça marche (3 étapes)</summary>
       <ol class="help">
         <li><b>Joue sur l'échiquier</b> : clique une pièce puis sa case d'arrivée, ou glisse la pièce.</li>
-        <li><b>Regarde « Coup suggéré »</b> : c'est le meilleur coup du joueur au trait. La flèche verte le montre sur l'échiquier, avec l'évaluation et la suite.</li>
+        <li><b>Regarde « Coup suggéré »</b> : c'est le meilleur coup du joueur au trait, avec l'évaluation et la suite. Seul ton dernier coup garde une flèche bleue sur l'échiquier.</li>
         <li><b>À deux (1 contre 1)</b> : rien à activer. Vous jouez chacun votre tour, le coach suit et souffle le coup à chaque coup.</li>
       </ol>
       <div class="hint">Pour réviser une partie <b>chess.com déjà terminée</b> : « Importer » → ton pseudo. L'app ne se branche pas sur une partie en cours : l'assistance moteur en direct est interdite et fait bannir le compte.</div>
@@ -887,7 +887,7 @@
           <option value="equilibre" selected>Équilibré (d16)</option>
           <option value="fort">Fort (d20)</option>
           <option value="max">Maximum (d26)</option>
-          <option value="extreme">Maximum + (d40 · 30 s)</option>
+          <option value="extreme">Maximum + (d40)</option>
         </select>
       </div>
       <div class="field" style="align-items:center">
@@ -925,7 +925,7 @@
         <label class="toggle"><input type="checkbox" id="autoToggle" checked><span></span></label>
       </div>
       <div class="switch">
-        <span>Flèches sur l'échiquier</span>
+        <span>Flèche de mon dernier coup</span>
         <label class="toggle"><input type="checkbox" id="arrowToggle" checked><span></span></label>
       </div>
       <div class="switch">
@@ -946,8 +946,9 @@
       </div>
     </details>
     <details class="card" id="versionsCard">
-      <summary><span>Versions &amp; correctifs <span class="tag">v1.8</span></span></summary>
+      <summary><span>Versions &amp; correctifs <span class="tag">v1.9</span></span></summary>
       <div class="ver-list">
+        <div class="ver-row"><b>v1.9</b><span>Suggestions plus rapides et stables (analyse écourtée, coup verrouillé). Seule une flèche bleue montre ton dernier coup ; plus aucune flèche du moteur.</span></div>
         <div class="ver-row"><b>v1.8</b><span>Moteur renforcé : mat en N coups, mat le plus court vérifié, profondeur 40, hash 128, bot Maximum, test de puissance.</span></div>
         <div class="ver-row"><b>v1.7</b><span>Ouvertures choisies (Blancs/Noirs), styles fiables, paliers Elo jusqu'à 3000 et bot Maître.</span></div>
         <div class="ver-row"><b>v1.6</b><span>Documentation : numéro de version, VERSIONS.md, README et mode d'emploi.</span></div>
@@ -1000,11 +1001,11 @@ var Chess=function(r){var e="b",n="w",t=-1,o="p",i="b",f="k",u="rnbqkbnr/ppppppp
 
 /* ------------------------------------------------------------
    Version et profil de fonctions.
-   Sans injection, l'application est la version complète (v1.8).
+   Sans injection, l'application est la version complète (v1.9).
    build-versions.ps1 injecte APP_VERSION / APP_FEATURES / APP_HUB
    avant ce script pour reconstituer les versions précédentes.
    ------------------------------------------------------------ */
-const APP_VERSION = window.APP_VERSION || 'v1.8';
+const APP_VERSION = window.APP_VERSION || 'v1.9';
 const VFEAT = Object.assign({
   coach: true, style: true, analyzeGame: true,
   importGame: true, share: true, bot: true,
@@ -1017,13 +1018,12 @@ const VFEAT = Object.assign({
    ============================================================ */
 const FILES = 'abcdefgh';
 const LEVELS = {
-  rapide:    { depth: 12, time: 1200 },
-  equilibre: { depth: 16, time: 3500 },
-  fort:      { depth: 20, time: 8000 },
-  max:       { depth: 26, time: 20000 },
-  extreme:   { depth: 40, time: 30000 }
+  rapide:    { depth: 12, time: 700 },
+  equilibre: { depth: 16, time: 1100 },
+  fort:      { depth: 20, time: 1500 },
+  max:       { depth: 26, time: 1900 },
+  extreme:   { depth: 40, time: 2300 }
 };
-const ARROW_COLORS = ['#4ade80', '#63a4ff', '#fbbf24'];
 
 // niveaux du bot d'entraînement (Skill Level UCI + profondeur + temps)
 const BOT_LEVELS = {
@@ -2148,55 +2148,56 @@ function squareCenter(sq) {
   return { x: col * 100 + 50, y: row * 100 + 50 };
 }
 
+/* Une seule flèche, celle du dernier coup joué par un humain.
+   Aucun tracé pour les lignes du moteur : moins de nœuds SVG à créer. */
+let arrowKey = '', arrowSig = '';
+
+function playerLastMove() {
+  const hist = positionAt(state.ply).history({ verbose: true });
+  for (let i = hist.length - 1; i >= 0; i--) {
+    if (!state.bot.enabled || hist[i].color !== 'b') return hist[i];
+  }
+  return null;
+}
+
 function drawArrows() {
+  const key = state.ply + '|' + state.orientation + '|' + (state.showArrows ? 1 : 0) + '|' +
+    (state.moves[state.ply - 1] || '') + '|' + (state.bot.enabled ? 1 : 0);
+  if (key === arrowKey) return;
+  arrowKey = key;
+
   const svg = $('#arrows');
+  const mv = state.showArrows ? playerLastMove() : null;
+  const sig = mv ? state.ply + '|' + mv.from + mv.to + '|' + state.orientation : '';
+  if (sig === arrowSig) return;
+  arrowSig = sig;
   svg.innerHTML = '';
-  if (!state.showArrows || !state.snap || !state.snap.lines.length) return;
-  if (state.snap.fen !== positionAt(state.ply).fen()) return;
+  if (!mv) return;
 
-  const ns = 'http://www.w3.org/2000/svg';
-  const defs = document.createElementNS(ns, 'defs');
-  svg.appendChild(defs);
-
-  lineOrder(state.snap, 3).forEach((l, i) => {
-    if (!l.first) return;
-    const from = squareCenter(l.first.slice(0, 2));
-    const to = squareCenter(l.first.slice(2, 4));
-    const color = ARROW_COLORS[i] || '#fff';
-
-    const marker = document.createElementNS(ns, 'marker');
-    const mid = 'ah' + i;
-    marker.setAttribute('id', mid);
-    marker.setAttribute('viewBox', '0 0 10 10');
-    marker.setAttribute('refX', '5');
-    marker.setAttribute('refY', '5');
-    marker.setAttribute('markerWidth', '4');
-    marker.setAttribute('markerHeight', '4');
-    marker.setAttribute('orient', 'auto');
-    const head = document.createElementNS(ns, 'path');
-    head.setAttribute('d', 'M0,0 L10,5 L0,10 z');
-    head.setAttribute('fill', color);
-    marker.appendChild(head);
-    defs.appendChild(marker);
-
-    const dx = to.x - from.x, dy = to.y - from.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const shorten = 34;
-    const x2 = to.x - (dx / len) * shorten;
-    const y2 = to.y - (dy / len) * shorten;
-
-    const line = document.createElementNS(ns, 'line');
-    line.setAttribute('x1', from.x);
-    line.setAttribute('y1', from.y);
-    line.setAttribute('x2', i === 0 ? x2 : to.x - (dx / len) * 20);
-    line.setAttribute('y2', i === 0 ? y2 : to.y - (dy / len) * 20);
-    line.setAttribute('stroke', color);
-    line.setAttribute('stroke-width', i === 0 ? 15 : 9);
-    line.setAttribute('stroke-linecap', 'round');
-    line.setAttribute('opacity', i === 0 ? 0.92 : 0.5);
-    line.setAttribute('marker-end', 'url(#' + mid + ')');
-    svg.appendChild(line);
-  });
+  const from = squareCenter(mv.from);
+  const to = squareCenter(mv.to);
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const px = -uy, py = ux;
+  const shaft = 7, head = 15, headLen = 28;
+  const tipX = to.x - ux * 34, tipY = to.y - uy * 34;
+  const baseX = tipX - ux * headLen, baseY = tipY - uy * headLen;
+  const pts = [
+    [from.x + px * shaft, from.y + py * shaft],
+    [baseX + px * shaft, baseY + py * shaft],
+    [baseX + px * head, baseY + py * head],
+    [tipX, tipY],
+    [baseX - px * head, baseY - py * head],
+    [baseX - px * shaft, baseY - py * shaft],
+    [from.x - px * shaft, from.y - py * shaft]
+  ];
+  const d = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ') + ' Z';
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', d);
+  path.setAttribute('fill', '#4aa3ff');
+  path.setAttribute('opacity', '0.85');
+  svg.appendChild(path);
 }
 
 /* ============================================================
@@ -2284,6 +2285,25 @@ function pickSuggestion(snap) {
   return pool[0].i;
 }
 
+/* coup réellement affiché : on le verrouille dès qu'il est fiable pour
+   éviter qu'il change toutes les secondes pendant que le moteur affine */
+function suggestionLine(snap) {
+  const top = snap.lines[pickSuggestion(snap)];
+  if (!top) return null;
+  const key = posKey(snap.fen);
+  const held = state.sugg;
+  if (!held || held.key !== key) {
+    state.sugg = { key, uci: top.first, val: top.val };
+    return top;
+  }
+  if (top.first === held.uci) { held.val = top.val; return top; }
+  const old = snap.lines.find((l) => l.first === held.uci);
+  // on ne change de coup que si l'ancien devient nettement moins bon (ou mate trouvé)
+  if (old && top.kind !== 'mate' && top.val <= old.val + 25) return old;
+  state.sugg = { key, uci: top.first, val: top.val };
+  return top;
+}
+
 /* ============================================================
    Panneau : moteur
    ============================================================ */
@@ -2339,9 +2359,10 @@ function pvFeatures(fen, pv) {
 
 function lineOrder(snap, n) {
   const arr = snap.lines.slice();
-  const idx = pickSuggestion(snap);
-  if (idx > 0 && idx < arr.length) {
-    const chosen = arr.splice(idx, 1)[0];
+  const chosen = suggestionLine(snap);
+  const at = arr.indexOf(chosen);
+  if (at > 0) {
+    arr.splice(at, 1);
     arr.unshift(chosen);
   }
   return arr.slice(0, n);
@@ -2356,11 +2377,13 @@ function renderAnalysis() {
   if (!snap || !snap.lines.length) {
     bestSan.textContent = '—';
     bestEval.textContent = '—';
+    bestEval.style.color = '';
+    bestPv.textContent = 'En attente du moteur.';
+    $('#lines').innerHTML = '';
     return;
   }
 
-  const idx = pickSuggestion(snap);
-  const top = snap.lines[idx];
+  const top = suggestionLine(snap);
   const side = snap.turn === 'w' ? 'w' : 'b';
   let bk = bookNext(side, state.moves.slice(0, state.ply));
   if (!bk) bk = bookNext(side === 'w' ? 'b' : 'w', state.moves.slice(0, state.ply));
@@ -2587,7 +2610,26 @@ function render() {
 function maybeAnalyze(force) {
   if (!engine.ready || !state.autoAnalyze) return;
   clearTimeout(analyzeTimer);
-  analyzeTimer = setTimeout(runAnalysis, force ? 40 : 110);
+  // coupe tout de suite l'analyse en cours : le moteur est libre pour la nouvelle position
+  analysisId++;
+  state.analyzing = false;
+  if (engine.searching) engine.send('stop');
+
+  // tour du bot : on ne calcule pas (le coup conseillé porterait sur son camp)
+  const g = positionAt(state.ply);
+  if (state.ply === state.moves.length && state.bot.enabled && g.turn() === 'b') {
+    state.snap = null;
+    renderAnalysis();
+    $('#btnPlayBest').disabled = true;
+    return;
+  }
+  // nouvelle position : on efface tout de suite l'ancienne suggestion
+  if (state.snap && state.snap.fen !== g.fen()) {
+    state.snap = null;
+    renderAnalysis();
+    $('#btnPlayBest').disabled = true;
+  }
+  analyzeTimer = setTimeout(runAnalysis, force ? 0 : 70);
 }
 
 async function runAnalysis() {
@@ -2597,6 +2639,12 @@ async function runAnalysis() {
   const id = ++analysisId;
   state.analyzing = true;
   setStatus('Analyse en cours…', 'busy');
+  // nouvelle position : on efface tout de suite l'ancienne suggestion
+  if (state.snap && state.snap.fen !== g.fen()) {
+    state.snap = null;
+    renderAnalysis();
+    $('#btnPlayBest').disabled = true;
+  }
 
   const lvl = LEVELS[state.level] || LEVELS.equilibre;
   const opts = state.mateN
@@ -2612,6 +2660,8 @@ async function runAnalysis() {
         rafPending = requestAnimationFrame(() => {
           rafPending = 0;
           if (id !== analysisId || !pendingSnap) return;
+          // pas d'affichage des toutes premières profondeurs (coups instables)
+          if (pendingSnap.depth < 12 && !pendingSnap.lines.some((l) => l.kind === 'mate')) return;
           state.snap = decorate(pendingSnap);
           pendingSnap = null;
           cacheSnapshot(state.snap);
@@ -3325,6 +3375,10 @@ function newGame() {
    ============================================================ */
 function bindEvents() {
   $('#board').addEventListener('click', onBoardClick);
+  // un clic sur l'échiquier libère le moteur avant le coup : l'analyse suivante démarre net
+  $('#board').addEventListener('pointerdown', () => {
+    if (state.analyzing && engine.searching && !state.bot.thinking && state.ply === state.moves.length) engine.send('stop');
+  }, { passive: true });
 
   $('#board').addEventListener('dragstart', (e) => {
     const pieceEl = e.target.closest('.piece');
@@ -3382,7 +3436,7 @@ function bindEvents() {
 
   $('#btnPlayBest').onclick = () => {
     if (!state.snap || !state.snap.lines.length) return;
-    const uci = state.snap.lines[pickSuggestion(state.snap)].first;
+    const uci = suggestionLine(state.snap).first;
     if (!uci) return;
     const g = positionAt(state.ply);
     const mv = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : 'q' });
@@ -3628,7 +3682,7 @@ function bindPref(id, key, redraw) {
     if (key === 'sound' && el.checked) playSound('move');
     if (redraw === 'board') renderBoard(positionAt(state.ply));
     else if (redraw === 'moves') renderMoves();
-    else if (redraw === 'suggest') { renderAnalysis(); drawArrows(); }
+    else if (redraw === 'suggest') { state.sugg = null; renderAnalysis(); drawArrows(); }
   });
 }
 
