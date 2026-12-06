@@ -710,7 +710,7 @@
       <div class="prefs">
         <label class="pref">
           <input type="checkbox" id="prefFastWin">
-          <span><b>Gagner le plus vite possible</b><em>mat le plus court, conversion rapide</em></span>
+          <span><b>Gagner le plus vite possible</b><em>conversion rapide ; le mat le plus court reste toujours prioritaire</em></span>
         </label>
         <label class="pref">
           <input type="checkbox" id="prefAttack">
@@ -946,8 +946,9 @@
       </div>
     </details>
     <details class="card" id="versionsCard">
-      <summary><span>Versions &amp; correctifs <span class="tag">v1.9</span></span></summary>
+      <summary><span>Versions &amp; correctifs <span class="tag">v1.10</span></span></summary>
       <div class="ver-list">
+        <div class="ver-row"><b>v1.10</b><span>Mat prioritaire : dès qu'un mat est trouvé, le coup le plus court (et le moins sacrificiel à longueur égale) passe devant, même sans « Gagner le plus vite possible ».</span></div>
         <div class="ver-row"><b>v1.9</b><span>Suggestions plus rapides et stables (analyse écourtée, coup verrouillé). Seule une flèche bleue montre ton dernier coup ; plus aucune flèche du moteur.</span></div>
         <div class="ver-row"><b>v1.8</b><span>Moteur renforcé : mat en N coups, mat le plus court vérifié, profondeur 40, hash 128, bot Maximum, test de puissance.</span></div>
         <div class="ver-row"><b>v1.7</b><span>Ouvertures choisies (Blancs/Noirs), styles fiables, paliers Elo jusqu'à 3000 et bot Maître.</span></div>
@@ -1001,11 +1002,11 @@ var Chess=function(r){var e="b",n="w",t=-1,o="p",i="b",f="k",u="rnbqkbnr/ppppppp
 
 /* ------------------------------------------------------------
    Version et profil de fonctions.
-   Sans injection, l'application est la version complète (v1.9).
+   Sans injection, l'application est la version complète (v1.10).
    build-versions.ps1 injecte APP_VERSION / APP_FEATURES / APP_HUB
    avant ce script pour reconstituer les versions précédentes.
    ------------------------------------------------------------ */
-const APP_VERSION = window.APP_VERSION || 'v1.9';
+const APP_VERSION = window.APP_VERSION || 'v1.10';
 const VFEAT = Object.assign({
   coach: true, style: true, analyzeGame: true,
   importGame: true, share: true, bot: true,
@@ -2223,8 +2224,50 @@ function styleScore(snap, l, tol, cw) {
   return { score, sac };
 }
 
+/* sacrifices dans la variante de mat, pour départager deux mats de même longueur */
+function mateSacrifices(fen, pv, dist) {
+  const g = new Chess(fen);
+  let sacs = 0;
+  const plies = Math.min(pv.length, Math.max(1, dist * 2 - 1));
+  for (let i = 0; i < plies; i++) {
+    const u = pv[i];
+    const mv = g.move({
+      from: u.slice(0, 2),
+      to: u.slice(2, 4),
+      promotion: u.length > 4 ? u[4] : 'q'
+    });
+    if (!mv) break;
+    if (i % 2 === 0 && isSacrifice(g, mv)) sacs++;
+  }
+  return sacs;
+}
+
+/* mat le plus court pour le trait ; à longueur égale, le moins de coups brillants.
+   Priorité absolue : indépendant de « Gagner le plus vite possible » et des flèches. */
+function bestMateLine(snap) {
+  if (!snap || !snap.lines.length) return null;
+  if (snap._mateLine !== undefined) return snap._mateLine;
+  const turn = snap.turn || new Chess(snap.fen).turn();
+  const sign = turn === 'w' ? 1 : -1;
+  let pick = null;
+  snap.lines.forEach((l) => {
+    if (l.kind !== 'mate' || !l.first || l.val * sign <= 0) return;
+    const dist = Math.abs(l.val);
+    const sacs = mateSacrifices(snap.fen, l.pv, dist);
+    if (!pick || dist < pick.dist || (dist === pick.dist && sacs < pick.sacs)) {
+      pick = { line: l, dist, sacs };
+    }
+  });
+  snap._mateLine = pick ? pick.line : null;
+  return snap._mateLine;
+}
+
 function pickSuggestion(snap) {
   if (!snap || !snap.lines.length) return 0;
+
+  // mat : toujours le plus rapide, que l'option « Gagner le plus vite possible » soit cochée ou non
+  const mate = bestMateLine(snap);
+  if (mate) return snap.lines.indexOf(mate);
 
   // théorie : l'ouverture choisie passe devant si le coup est dans les lignes
   if (snap === state.snap) {
@@ -2239,16 +2282,6 @@ function pickSuggestion(snap) {
   const lvl = COACH_LEVELS[state.coach] || COACH_LEVELS.solide;
   const p = state.prefs;
   const best = snap.lines[0];
-
-  // position de mat : on joue toujours le mat le plus court (gagner le plus vite possible)
-  if (best.kind === 'mate') {
-    let idx = 0;
-    let dist = Math.abs(best.val);
-    snap.lines.forEach((l, i) => {
-      if (l.kind === 'mate' && Math.abs(l.val) < dist) { dist = Math.abs(l.val); idx = i; }
-    });
-    return idx;
-  }
 
   let tol = lvl.tol;
   let cw = 1.2;
@@ -2408,8 +2441,7 @@ function renderAnalysis() {
   // verdict de mat (toujours prioritaire : gagner le plus vite possible)
   const mateEl = $('#mateInfo');
   if (mateEl) {
-    const sign = snap.turn === 'w' ? 1 : -1;
-    const ml = snap.lines.find((l) => l.kind === 'mate' && l.val * sign > 0);
+    const ml = bestMateLine(snap);
     if (ml) {
       const n = Math.abs(ml.val);
       const chk = verifyMate(snap.fen, ml.pv, n);
@@ -3335,7 +3367,9 @@ function maybeBotMove() {
     if (!res || !res.lines.length || positionAt(state.ply).fen() !== fen) { maybeAnalyze(true); return; }
     recordLive(state.ply, res);
 
-    const uci = res.lines[0].pv[0];
+    // mat trouvé : le bot joue le plus court (et le moins sacrificiel à longueur égale)
+    const mate = bestMateLine(decorate(res));
+    const uci = (mate && mate.first) || res.lines[0].pv[0];
     const mv = cur.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : 'q' });
     if (!mv) { maybeAnalyze(true); return; }
 

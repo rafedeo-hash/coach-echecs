@@ -110,8 +110,8 @@
   </div>
 
   <h2><span class="n">1</span>Choisir une version</h2>
-  <p>La page d'accueil liste <b>v0.1 → v1.9</b>. Chaque carte indique les fonctions de l'époque.
-     La <b>v1.9</b> est la plus complète : suggestions express, ouvertures, coach Elo, bot, mémoire, plateau personnalisable.</p>
+  <p>La page d'accueil liste <b>v0.1 → v1.10</b>. Chaque carte indique les fonctions de l'époque.
+     La <b>v1.10</b> est la plus complète : mat prioritaire, suggestions express, ouvertures, coach Elo, bot, mémoire, plateau personnalisable.</p>
   <ul>
     <li>Clique sur <b>▶ Jouer</b> pour ouvrir la version.</li>
     <li>Le badge en bas à gauche (<b>vX.Y · changer de version</b>) ramène au choix.</li>
@@ -141,7 +141,9 @@
     <li><b>Simple / Solide / Précis / Parfait</b> : du coup le plus facile au meilleur absolu.</li>
     <li><b>Paliers Elo</b> : Débutant 800, Club 1200, Confirmé 1600, Expert 2000, Maître 2400, Grand maître 2800 (curseur jusqu'à 3000).</li>
     <li><b>Styles</b> : gagner vite, attaquer, éviter les sacrifices, garder les dames, éviter la nulle.
-        Ils orientent le choix sans jamais dépasser la tolérance du niveau.</li>
+        Ils orientent le choix sans jamais dépasser la tolérance du niveau.
+        Dès qu'un mat existe, il passe avant ces options : le plus court est toujours joué, même si
+        « Gagner le plus vite possible » est décoché.</li>
   </ul>
   <div class="tip">Débutant ? Laisse « Simple » et 800–1200 Elo : le coach propose des coups sains et faciles à comprendre.</div>
 
@@ -152,8 +154,10 @@
         L'analyse vivante est écourtée (0,7 à 2,3 s) : la suggestion sort dès la profondeur 12, puis ne bouge plus.</li>
     <li><b>Mat en</b> : choisis 1 à 10 coups. Le moteur cherche un mat forcé dans cette limite et l'affiche
         sous le coup suggéré. Sans contrainte, il joue simplement le meilleur coup.</li>
-    <li><b>Mat le plus court</b> : dès qu'un mat existe, le coach et le bot jouent la ligne la plus rapide,
-        et la ligne est <b>vérifiée</b> en rejouant les coups jusqu'à l'échec et mat réel.</li>
+    <li><b>Mat le plus court</b> : dès qu'un mat existe, il passe devant tous les autres coups et le coach
+        comme le bot jouent la ligne la plus rapide, même sans l'option « Gagner le plus vite possible ».
+        À longueur égale, la ligne avec le moins de sacrifices est choisie, puis la ligne est <b>vérifiée</b>
+        en rejouant les coups jusqu'à l'échec et mat réel.</li>
     <li><b>🎯 Chercher le mat</b> : analyse la position 10 s et annonce le mat forcé le plus court, coup par coup.</li>
     <li><b>📈 Test de puissance</b> : mesure en direct la profondeur atteinte, les nœuds/s et compare
         l'ancien profil (d14) au nouveau (d40).</li>
@@ -207,13 +211,13 @@
   </div>
 
   <p style="margin-top:26px">
-    <a class="cta" href="jeu.html">▶ Jouer la v1.9</a>
+    <a class="cta" href="jeu.html">▶ Jouer la v1.10</a>
     <a class="cta alt" href="index.html">Choisir une autre version</a>
   </p>
 </main>
 
 <footer>
-  Coach Échecs · Stockfish 10 WASM embarqué · 100 % local · Guide v1.9
+  Coach Échecs · Stockfish 10 WASM embarqué · 100 % local · Guide v1.10
 </footer>
 </body>
 </html>

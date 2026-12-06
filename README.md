@@ -10,21 +10,25 @@ aucun compte, aucun serveur à installer.
 
 | Page | Contenu |
 |---|---|
-| [index.html](https://rafedeo-hash.github.io/coach-echecs/) | Choix de la version à jouer (v0.1 → v1.9) |
+| [index.html](https://rafedeo-hash.github.io/coach-echecs/) | Choix de la version à jouer (v0.1 → v1.10) |
 | [guide.html](https://rafedeo-hash.github.io/coach-echecs/guide.html) | Guide pour jouer, en 11 étapes |
-| [jeu.html](https://rafedeo-hash.github.io/coach-echecs/jeu.html) | Application v1.9 (la plus complète) |
-| `versions/v1.9.html` | Version v1.9 seule (même code) |
-| `versions/v0.1.html` … | Les 14 jalons, jouables tels quels |
+| [jeu.html](https://rafedeo-hash.github.io/coach-echecs/jeu.html) | Application v1.10 (la plus complète) |
+| `versions/v1.10.html` | Version v1.10 seule (même code) |
+| `versions/v0.1.html` … | Les 15 jalons, jouables tels quels |
 
-## Fonctions (v1.9)
+## Fonctions (v1.10)
 
+- **Mat prioritaire** : dès qu'un mat est trouvé, il passe devant tous les autres coups, même si
+  « Gagner le plus vite possible » est décoché. À longueur égale, la ligne la moins sacrificielle gagne.
 - **Suggestion express** : analyse vivante écourtée (0,7 à 2,3 s selon le niveau), coup affiché
   dès la profondeur 12 puis verrouillé ; il ne change que si un autre coup est nettement meilleur.
 - **Flèche du joueur** : une seule flèche bleue pour ton dernier coup. Plus aucune flèche du moteur.
 - **Moteur** : profondeur 40 en « Maximum + », table de hachage 128 Mo, 5 niveaux d'analyse.
 - **Mat en N** : objectif de 1 à 10 coups ; le moteur cherche le mat forcé, l'affiche et le joue.
   La ligne est **vérifiée** en la rejouant jusqu'à l'échec et mat réel, pas seulement évaluée.
-- **Mat le plus court** : dès qu'un mat existe, coach et bot jouent la ligne la plus rapide.
+- **Mat le plus court** : dès qu'un mat existe, coach et bot jouent la ligne la plus rapide,
+  quel que soit le réglage « Gagner le plus vite possible » ; les mats de même longueur sont
+  départagés par le nombre de sacrifices.
 - **Test de puissance** : mesure profondeur, nœuds/s et compare le profil v1.7 (d14) au v1.8 (d40).
 - **Coach** : suggestion du meilleur coup, notes (★ ! ?! ? ??), flèche du dernier coup, barre d'évaluation, précision.
 - **Ouvertures** : une théorie choisie pour les Blancs et pour les Noirs ; le bot la suit, le coach la conseille.
