@@ -5,6 +5,332 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coach Échecs — analyse en direct</title>
 <link rel="manifest" href="manifest.webmanifest">
+<style>
+/* =====================================================================
+   Coach Échecs v2.0 — Entraînement total
+   Styles de la couche entraînement : hub, exercices, horloge, profils.
+   ===================================================================== */
+
+/* ---------- barre supérieure ---------- */
+.top-link.v2-top-btn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit}
+.v2-profile-quick{
+  height:34px;max-width:136px;border-radius:999px;border:1px solid #2f4668;
+  background:linear-gradient(180deg,#1b2c47,#142138);color:#cfe0f6;font-size:12px;
+  padding:0 10px;font-family:inherit;outline:none
+}
+.v2-profile-quick:hover{border-color:#46648f}
+
+/* ---------- horloge miniature dans la bannière ---------- */
+.clock-mini{
+  display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 7px;
+  border-radius:999px;background:#0e1724;border:1px solid #2a3d5b;
+  font-variant-numeric:tabular-nums;font-size:12px;color:#8fa4c4;white-space:nowrap
+}
+.clock-mini.hidden{display:none}
+.clock-mini b{font-weight:700;color:#dce8fa;padding:1px 4px;border-radius:5px}
+.clock-mini b.on{background:rgba(95,227,161,.16);color:#9ff3ca}
+.clock-mini b.low{color:#ff8f8f;background:rgba(255,107,107,.14)}
+.clock-mini i{font-style:normal;opacity:.45}
+
+/* ---------- pastilles de mode ---------- */
+.v2-mode-pill{
+  position:fixed;left:14px;bottom:62px;z-index:58;display:inline-flex;align-items:center;gap:7px;
+  padding:8px 13px;border-radius:999px;border:1px solid #7a5a2f;
+  background:linear-gradient(180deg,rgba(60,45,22,.96),rgba(38,28,14,.96));
+  color:#ffd694;font:700 11.5px/1 "Segoe UI",system-ui,sans-serif;
+  box-shadow:0 10px 24px rgba(0,0,0,.35);cursor:pointer
+}
+.v2-mode-pill.guess{border-color:#2f5a7a;background:linear-gradient(180deg,rgba(23,45,66,.96),rgba(14,28,42,.96));color:#a9dcff}
+.v2-mode-pill:hover{filter:brightness(1.12)}
+.v2-mode-pill.hidden{display:none !important}
+
+/* ---------- masquage pendant l'examen / le jeu à l'aveugle ---------- */
+body.v2-exam-live .card.best,
+body.v2-exam-live #linesCard,
+body.v2-exam-live #openCard,
+body.v2-exam-live .evalbar,
+body.v2-exam-live #arrows,
+body.v2-exam-live #mateInfo,
+body.v2-exam-live #btnPlayBest,
+body.v2-exam-live .qbadge,
+body.v2-guess-live .card.best,
+body.v2-guess-live #linesCard,
+body.v2-guess-live #openCard,
+body.v2-guess-live .evalbar,
+body.v2-guess-live #arrows,
+body.v2-guess-live #mateInfo,
+body.v2-guess-live #btnPlayBest{display:none !important}
+body.v2-exam-live #moveWhy{display:none !important}
+
+/* ---------- motif du coup ---------- */
+.v2-motif{font-size:11.5px;line-height:1.45;color:#9fe9c3;margin-top:4px;min-height:16px}
+.v2-motif b{color:#c9f7de}
+.v2-motif .v2-muted{color:#7e91b1}
+.v2-best-tools{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.v2-best-tools .v2-motif{flex:1 1 auto}
+.v2-mini-btn{
+  flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid #2b3d5b;
+  background:#162032;color:#cfe0f6;font-size:14px;display:grid;place-items:center;cursor:pointer
+}
+.v2-mini-btn:hover{background:#1f2d46;border-color:#3d587f}
+.v2-movewhy{
+  margin-top:8px;padding:7px 9px;border-radius:8px;border:1px dashed #26324a;
+  font-size:11.5px;line-height:1.45;color:#a9bdd8;min-height:18px
+}
+.v2-movewhy b{color:#dcecff}
+.v2-movewhy .qm{font-weight:800;margin-left:4px}
+
+/* ---------- carte verdict « devine le coup » ---------- */
+.card.v2-verdict{border-color:#2f5a7a;background:linear-gradient(180deg,#16283b,#111c2b)}
+.v2-verdict-body{font-size:12px;line-height:1.55;color:#b9cde9;margin-top:6px}
+.v2-verdict-body b{color:#fff}
+.v2-verdict-good{color:#8fe3b8}
+.v2-verdict-bad{color:#ff9b9b}
+
+/* ---------- hub d'entraînement ---------- */
+.v2-overlay{
+  position:fixed;inset:0;z-index:95;background:rgba(4,8,14,.8);backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;padding:18px
+}
+.v2-overlay.hidden{display:none !important}
+.v2-shell{
+  width:min(1120px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
+  border-radius:18px;border:1px solid #31486c;
+  background:
+    radial-gradient(700px 320px at 8% -10%,rgba(95,227,161,.10),transparent 70%),
+    radial-gradient(600px 300px at 100% 0%,rgba(99,164,255,.10),transparent 70%),
+    linear-gradient(180deg,#121c2c,#0b111b);
+  box-shadow:0 40px 100px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05)
+}
+.v2-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+  padding:17px 20px 12px;border-bottom:1px solid #22314a
+}
+.v2-kicker{font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px;font-weight:800;color:#76d8aa}
+.v2-head h2{margin:3px 0 0;font-size:22px;letter-spacing:-.3px;color:#f2f7ff}
+.v2-close{
+  width:36px;height:36px;border-radius:10px;border:1px solid #33496c;background:#162032;
+  color:#cfe0f6;font-size:15px;cursor:pointer;display:grid;place-items:center
+}
+.v2-close:hover{background:#20304a;border-color:#4a6796}
+.v2-tabs{
+  display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid #1f2d44;
+  scrollbar-width:none
+}
+.v2-tabs::-webkit-scrollbar{display:none}
+.v2-tab{
+  flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid transparent;
+  background:transparent;color:#93a8c7;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap
+}
+.v2-tab:hover{background:#18243a;color:#cfe0f6}
+.v2-tab.on{background:linear-gradient(180deg,#1e3329,#15281f);border-color:#2f6b4b;color:#a9f5cf}
+.v2-body{padding:18px 20px 24px;overflow:auto;flex:1 1 auto;min-height:0}
+
+/* ---------- accueil séance ---------- */
+.v2-hero{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:16px 18px;border-radius:14px;border:1px solid #2c5a46;
+  background:
+    radial-gradient(360px 160px at 8% 0%,rgba(95,227,161,.14),transparent 70%),
+    linear-gradient(180deg,#16283b,#111a29);
+  margin-bottom:14px
+}
+.v2-hero h3{margin:0;font-size:18px;color:#f3f8ff}
+.v2-hero p{margin:4px 0 0;font-size:12px;color:#9fb3d1;line-height:1.5}
+.v2-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:14px}
+.v2-kpi{
+  padding:10px 12px;border-radius:11px;border:1px solid #263650;background:#101a29;
+  display:flex;flex-direction:column;gap:2px
+}
+.v2-kpi b{font-size:20px;color:#f2f7ff;font-variant-numeric:tabular-nums}
+.v2-kpi span{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#7e91b1;font-weight:700}
+.v2-session{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.v2-sess{
+  padding:12px;border-radius:12px;border:1px solid #263650;background:#101a29;
+  display:flex;flex-direction:column;gap:7px
+}
+.v2-sess.done{border-color:#2f6b4b;background:linear-gradient(180deg,#142a20,#101a29)}
+.v2-sess h4{margin:0;font-size:12.5px;color:#e4eefc;display:flex;justify-content:space-between;gap:8px}
+.v2-sess p{margin:0;font-size:11px;line-height:1.45;color:#8fa4c4}
+.v2-sess .v2-sess-bar{height:6px;border-radius:999px;background:#1b2940;overflow:hidden}
+.v2-sess .v2-sess-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3ad494,#1e9e6a)}
+.v2-sess button{align-self:flex-start}
+
+/* ---------- listes / tableaux ---------- */
+.v2-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.v2-tools input,.v2-tools select{
+  height:34px;border-radius:9px;border:1px solid #2b3d5b;background:#0f1826;color:#dfe9f8;
+  padding:0 10px;font-size:12px;min-width:140px
+}
+.v2-table{width:100%;border-collapse:collapse;font-size:12px}
+.v2-table th{
+  text-align:left;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#7186a6;
+  padding:6px 8px;border-bottom:1px solid #22314a
+}
+.v2-table td{padding:7px 8px;border-bottom:1px solid #1a273c;color:#b9cde9;vertical-align:middle}
+.v2-table tr:last-child td{border-bottom:0}
+.v2-table .pos{color:#8fe3b8;font-weight:700}
+.v2-table .neg{color:#ff9b9b;font-weight:700}
+.v2-bars{display:flex;align-items:flex-end;gap:4px;height:76px;padding:8px;border-radius:10px;background:#0e1724;border:1px solid #24334c}
+.v2-bar{flex:1 1 auto;min-width:4px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#5fe3a1,#2f8f68);opacity:.85}
+.v2-bar.zero{height:3px !important;background:#24334c}
+.v2-bar span{display:none}
+.v2-legend{display:flex;justify-content:space-between;font-size:10px;color:#7186a6;margin-top:4px}
+
+.v2-library{display:flex;flex-direction:column;gap:7px}
+.v2-librow{
+  display:grid;grid-template-columns:88px 1fr auto;gap:10px;align-items:center;
+  padding:9px 11px;border-radius:10px;border:1px solid #22314a;background:#101a29
+}
+.v2-librow:hover{border-color:#31486c;background:#142034}
+.v2-librow .v2-date{font-size:11px;color:#8093b4;font-variant-numeric:tabular-nums}
+.v2-librow .v2-main{min-width:0}
+.v2-librow .v2-main b{display:block;font-size:12.5px;color:#e4eefc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-librow .v2-main span{display:block;font-size:10.5px;color:#8fa4c4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-librow .v2-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.v2-librow .v2-actions button{padding:5px 8px;font-size:11px;height:auto}
+.v2-empty{padding:22px;text-align:center;color:#7e91b1;font-size:12.5px;border:1px dashed #263650;border-radius:12px}
+
+/* ---------- exercices ---------- */
+.v2-drill{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,360px);gap:18px;align-items:start}
+.v2-board-col{min-width:0}
+.v2-board{
+  display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:460px;aspect-ratio:1/1;
+  border-radius:10px;overflow:hidden;user-select:none;border:1px solid #34496b;
+  box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 6px rgba(8,13,21,.55)
+}
+.v2-sq{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;cursor:pointer}
+.v2-sq.light{background:var(--sqLight,#eeeed6)}
+.v2-sq.dark{background:var(--sqDark,#739552)}
+.v2-sq.lastmove::after{content:"";position:absolute;inset:0;background:rgba(255,214,74,.33);pointer-events:none}
+.v2-sq.selected::after{content:"";position:absolute;inset:0;background:rgba(255,214,74,.52);pointer-events:none}
+.v2-sq.check::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,70,70,.86),rgba(255,70,70,0) 72%);pointer-events:none}
+.v2-sq .v2-dot{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(15,25,20,.28);pointer-events:none;z-index:3}
+.v2-sq .v2-ring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 7px rgba(15,25,20,.26);pointer-events:none;z-index:3}
+.v2-pimg{position:relative;z-index:2;width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.28))}
+.v2-board-foot{font-size:11px;color:#8fa4c4;margin-top:8px;display:flex;justify-content:space-between;gap:10px}
+.v2-side{
+  border:1px solid #263650;border-radius:13px;padding:14px;background:#101a29;
+  display:flex;flex-direction:column;gap:9px;min-height:240px
+}
+.v2-side h3{margin:0;font-size:16px;color:#f2f7ff;line-height:1.3}
+.v2-side p{margin:0;font-size:12px;line-height:1.55;color:#a9bdd8}
+.v2-side .v2-muted{color:#8195b4}
+.v2-side .v2-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+.v2-side .v2-actions button{height:34px;font-size:12px;padding:0 11px}
+.v2-badmove{
+  padding:8px 10px;border-radius:9px;border:1px solid #4a3030;
+  background:rgba(224,85,85,.07);font-size:11.5px;color:#e7c4c4;line-height:1.5
+}
+.v2-badmove b{color:#ffb3b3}
+.v2-verdictbig{
+  padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;line-height:1.4;
+  border:1px solid #2f6b4b;background:rgba(95,227,161,.10);color:#b7f5d5
+}
+.v2-verdictbig.bad{border-color:#6b3232;background:rgba(224,85,85,.10);color:#ffc0c0}
+.v2-line{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#9fe9c3;line-height:1.5;word-break:break-word}
+.v2-load{display:flex;align-items:center;gap:8px;font-size:12px;color:#9fb3d1}
+.v2-spin{width:14px;height:14px;border-radius:50%;border:2px solid #2b3d5b;border-top-color:#5fe3a1;animation:v2spin .8s linear infinite}
+@keyframes v2spin{to{transform:rotate(360deg)}}
+.v2-scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.v2-scenario{
+  padding:12px;border-radius:12px;border:1px solid #263650;background:#101a29;
+  display:flex;flex-direction:column;gap:7px
+}
+.v2-scenario h4{margin:0;font-size:13px;color:#e4eefc}
+.v2-scenario p{margin:0;font-size:11px;color:#8fa4c4;line-height:1.45;flex:1}
+.v2-scenario .v2-tag{font-size:10px;color:#9fe9c3;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+
+/* ---------- quiz ---------- */
+.v2-quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:18px;align-items:start}
+.v2-quizboard{background:#0e1724;border:1px solid #24334c;border-radius:12px;padding:12px;display:flex;justify-content:center}
+.v2-quizboard .oi-mini{width:100%;height:auto;max-width:360px;border-radius:8px}
+.v2-choices{display:flex;flex-direction:column;gap:8px}
+.v2-choice{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:10px 12px;border-radius:10px;border:1px solid #2b3d5b;background:#141f31;
+  color:#dfe9f8;font-size:14px;font-weight:700;cursor:pointer
+}
+.v2-choice:hover{background:#1c2b45;border-color:#3d587f}
+.v2-choice .k{
+  width:22px;height:22px;border-radius:7px;background:#0f1826;border:1px solid #2b3d5b;
+  display:grid;place-items:center;font-size:11px;color:#8fa4c4;flex:0 0 auto
+}
+.v2-choice.good{border-color:#2f7a5b;background:rgba(95,227,161,.10);color:#b7f5d5}
+.v2-choice.bad{border-color:#7a3232;background:rgba(224,85,85,.09);color:#ffc0c0}
+.v2-choice:disabled{cursor:default;opacity:.9}
+
+/* ---------- profils / réglages ---------- */
+.v2-profiles{display:flex;flex-direction:column;gap:8px}
+.v2-prow{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;
+  border:1px solid #22314a;background:#101a29
+}
+.v2-prow.on{border-color:#2f6b4b;background:linear-gradient(180deg,#142a20,#101a29)}
+.v2-prow b{font-size:13px;color:#e4eefc;flex:1 1 auto}
+.v2-prow .tag{flex:0 0 auto}
+.v2-prow .v2-actions{display:flex;gap:5px}
+.v2-prow .v2-actions button{padding:4px 8px;height:auto;font-size:11px}
+.v2-settings-list{display:flex;flex-direction:column;gap:9px}
+.v2-set{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px;border-radius:10px;border:1px solid #22314a;background:#101a29
+}
+.v2-set div{min-width:0}
+.v2-set b{display:block;font-size:12.5px;color:#e4eefc}
+.v2-set span{display:block;font-size:10.5px;color:#8fa4c4;line-height:1.4;margin-top:2px}
+.v2-set select{height:32px;border-radius:8px;border:1px solid #2b3d5b;background:#0f1826;color:#dfe9f8;padding:0 8px;font-size:12px}
+.v2-set input[type=checkbox]{width:20px;height:20px;accent-color:#3ad494;flex:0 0 auto}
+.v2-note{font-size:11px;color:#7e91b1;line-height:1.55}
+.v2-danger{border-color:#6b3232 !important;color:#ffb3b3 !important}
+
+/* ---------- contraste renforcé ---------- */
+body.v2-contrast{--text:#ffffff;--muted:#c8d8f0;--line:#3b4f70}
+body.v2-contrast .card,
+body.v2-contrast .v2-set,
+body.v2-contrast .v2-kpi,
+body.v2-contrast .v2-sess,
+body.v2-contrast .v2-side,
+body.v2-contrast .v2-scenario,
+body.v2-contrast .v2-prow,
+body.v2-contrast .v2-librow{border-color:#4a628a}
+body.v2-contrast .best-pv,
+body.v2-contrast .hint,
+body.v2-contrast .engine-meta,
+body.v2-contrast .v2-side p,
+body.v2-contrast .v2-set span,
+body.v2-contrast .v2-kpi span{color:#c8d8f0}
+body.v2-contrast .v2-muted{color:#c8d8f0 !important}
+
+/* ---------- adaptatif ---------- */
+@media (max-width:860px){
+  .v2-drill,.v2-quiz{grid-template-columns:1fr}
+  .v2-board{max-width:100%}
+}
+@media (max-width:640px){
+  .v2-overlay{padding:0}
+  .v2-shell{max-height:100dvh;height:100dvh;border-radius:0;border:0}
+  .v2-head{padding:13px 14px 9px}
+  .v2-head h2{font-size:18px}
+  .v2-body{padding:13px 14px 22px}
+  .v2-tabs{padding:8px 10px}
+  .v2-librow{grid-template-columns:1fr;gap:6px}
+  .v2-librow .v2-actions{justify-content:flex-start}
+  .v2-profile-quick{display:none}
+  .top-link.v2-top-btn{display:inline-flex}
+  .v2-mode-pill{bottom:14px;left:14px}
+  .v2-mode-pill + .v2-mode-pill{display:none}
+}
+@media (max-width:520px){
+  .top-link{display:none}
+  .top-link.v2-top-btn{display:inline-flex;padding:7px 10px;font-size:11px}
+  .clock-mini{font-size:11px;padding:1px 5px}
+}
+
+/* le toast doit rester visible au-dessus du hub */
+.toast{z-index:130}
+
+</style>
 <link rel="icon" href="icon.ico" sizes="any">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0f17">
@@ -596,12 +922,13 @@
     <div class="logo">♞</div>
     <div>
       <h1>Coach Échecs</h1>
-      <p>Analyse en direct · Stockfish 10 (WASM, 100 % local) · v1.6</p>
+      <p>Analyse en direct · Stockfish 10 (WASM, 100 % local) · v2.0</p>
     </div>
   </div>
   <div class="top-actions">
-    <a class="top-link" id="hubLink" href="index.html" title="Jouer une version précédente">🗂 Versions jouables</a>
-    <a class="top-link" id="guideLink" href="guide.html" title="Guide pour jouer">📖 Guide</a>
+    <select id="profileQuick" class="v2-profile-quick" title="Profil local" aria-label="Profil local"></select>
+    <button type="button" class="top-link v2-top-btn" id="v2TrainingBtn">🎓 Entraînement</button>
+    <a class="top-link" id="hubLink" href="Versions.html" title="Jouer une version précédente">🗂 Versions jouables</a>
     <div class="status" id="status"><span class="dot"></span><span id="statusText">Démarrage du moteur…</span></div>
   </div>
 </header>
@@ -612,6 +939,9 @@
       <span class="tb-dot"></span>
       <span id="turnText">Aux Blancs de jouer</span>
       <span class="tb-end" id="turnEnd"></span>
+      <span class="clock-mini hidden" id="clockMini" title="Horloge d'entraînement">
+        <b id="clockW">5:00</b><i>·</i><b id="clockB">5:00</b>
+      </span>
     </div>
 
     <div class="evalbar"><div class="evalbar-fill" id="evalFill"></div><div class="evalbar-mid"></div></div>
@@ -660,6 +990,10 @@
         <div class="best-eval" id="bestEval">—</div>
       </div>
       <div class="best-pv" id="bestPv">En attente du moteur…</div>
+      <div class="v2-best-tools">
+        <div class="v2-motif" id="bestMotif"></div>
+        <button class="v2-mini-btn" id="btnSpeak" type="button" title="Lire le coup à voix haute" aria-label="Lire le coup à voix haute">🔊</button>
+      </div>
       <div class="engine-meta">
         <span id="engineMeta">profondeur —</span>
         <span id="engineSpeed">—</span>
@@ -668,9 +1002,14 @@
       <button class="ghost-btn" id="btnAnalyzeNow" style="width:100%;margin-top:9px;display:none">🔍 Analyser cette position</button>
     </div>
 
-    <div class="card">
+    <div class="card" id="linesCard">
       <div class="card-head"><span>Meilleurs coups</span><span class="tag" id="lineCount">—</span></div>
       <ol class="lines" id="lines"></ol>
+    </div>
+
+    <div class="card v2-verdict hidden" id="guessVerdict">
+      <div class="card-head"><span>Devine le coup</span><span class="tag" id="guessTag">—</span></div>
+      <div class="v2-verdict-body" id="guessBody"></div>
     </div>
 
     <div class="card" id="coachCard">
@@ -757,6 +1096,38 @@
       <button class="ghost-btn" id="btnNewGame" style="width:100%;margin-top:10px">♻ Nouvelle partie</button>
     </div>
 
+    <div class="card" id="comfortCard">
+      <div class="card-head"><span>Confort &amp; rythme</span><span class="tag" id="comfortTag">libre</span></div>
+      <div class="field" style="align-items:center">
+        <span style="font-size:13px;color:#c6d4ec;white-space:nowrap">Horloge</span>
+        <select id="clockSelect" aria-label="Cadence de l'horloge">
+          <option value="off">Sans horloge</option>
+          <option value="3+2">3 min + 2 s</option>
+          <option value="5+0">5 min</option>
+          <option value="10+5">10 min + 5 s</option>
+          <option value="15+10">15 min + 10 s</option>
+          <option value="30+0">30 min</option>
+        </select>
+      </div>
+      <div class="switch">
+        <span>Mode examen</span>
+        <label class="toggle"><input type="checkbox" id="examToggle"><span></span></label>
+      </div>
+      <div class="switch">
+        <span>Devine le coup</span>
+        <label class="toggle"><input type="checkbox" id="guessToggle"><span></span></label>
+      </div>
+      <div class="switch">
+        <span>Coach vocal</span>
+        <label class="toggle"><input type="checkbox" id="voiceToggle"><span></span></label>
+      </div>
+      <div class="switch">
+        <span>Contraste élevé</span>
+        <label class="toggle"><input type="checkbox" id="contrastToggle"><span></span></label>
+      </div>
+      <div class="hint">L'examen masque l'aide jusqu'à la fin de la partie. « Devine le coup » cache la suggestion avant chaque coup, puis note ton choix. Les deux ne s'activent jamais ensemble.</div>
+    </div>
+
     <div class="card" id="boardCard">
       <div class="card-head"><span>Plateau</span><span class="tag" id="boardTag">classique</span></div>
       <div class="theme-row" id="themeRow">
@@ -802,6 +1173,15 @@
       </div>
     </div>
 
+    <div class="card" id="profileCard">
+      <div class="card-head"><span>Profil local</span><span class="tag" id="profileTag">Moi</span></div>
+      <div class="field" style="align-items:center">
+        <select id="profileSelect" aria-label="Choisir un profil"></select>
+        <button class="ghost-btn" id="profileManage" type="button">Gérer</button>
+      </div>
+      <div class="hint">Chaque profil garde sa mémoire, ses parties, sa progression et sa séance du jour. Les réglages d'échiquier restent communs. Tout reste sur cet ordinateur.</div>
+    </div>
+
     <details class="card" id="memoryCard">
       <summary><span>Mémoire de jeu <span class="tag" id="memTag">0 partie</span></span></summary>
       <div class="switch">
@@ -821,6 +1201,7 @@
     <div class="card">
       <div class="card-head"><span>Partie</span><span class="tag" id="plyInfo">0 / 0</span></div>
       <div class="moves" id="moves"></div>
+      <div class="v2-movewhy" id="moveWhy"><span class="v2-muted">Clique un coup pour voir son motif et son idée.</span></div>
       <button class="ghost-btn" id="btnAnalyzeGame" style="width:100%;margin-top:10px">📊 Analyser toute la partie</button>
       <div class="progress hidden" id="gameProgress">
         <div class="progress-track"><div class="progress-bar" id="gameBar"></div></div>
@@ -946,8 +1327,9 @@
       </div>
     </details>
     <details class="card" id="versionsCard">
-      <summary><span>Versions &amp; correctifs <span class="tag">v1.10</span></span></summary>
+      <summary><span>Versions &amp; correctifs <span class="tag">v2.0</span></span></summary>
       <div class="ver-list">
+        <div class="ver-row"><b>v2.0</b><span>Entraînement total : séance du jour, devine le coup, rejeu des erreurs, quiz d'ouvertures, finales guidées, progression, bibliothèque de parties, horloge, profils, motifs expliqués, mode examen, coach vocal et export de fiche.</span></div>
         <div class="ver-row"><b>v1.10</b><span>Mat prioritaire : dès qu'un mat est trouvé, le coup le plus court (et le moins sacrificiel à longueur égale) passe devant, même sans « Gagner le plus vite possible ».</span></div>
         <div class="ver-row"><b>v1.9</b><span>Suggestions plus rapides et stables (analyse écourtée, coup verrouillé). Seule une flèche bleue montre ton dernier coup ; plus aucune flèche du moteur.</span></div>
         <div class="ver-row"><b>v1.8</b><span>Moteur renforcé : mat en N coups, mat le plus court vérifié, profondeur 40, hash 128, bot Maximum, test de puissance.</span></div>
@@ -975,9 +1357,25 @@
   réviser tes parties terminées, analyser une position, t'entraîner sur le plateau d'analyse ou contre les bots.
 </div>
 
+<button type="button" class="v2-mode-pill hidden" id="examPill">🔒 Mode examen · cliquer pour quitter</button>
+<button type="button" class="v2-mode-pill guess hidden" id="guessPill">🎯 Devine le coup · actif</button>
+
+<div class="v2-overlay hidden" id="v2Overlay" role="dialog" aria-modal="true" aria-labelledby="v2Title">
+  <div class="v2-shell">
+    <div class="v2-head">
+      <div>
+        <div class="v2-kicker">Coach Échecs · v2.0</div>
+        <h2 id="v2Title">Entraînement</h2>
+      </div>
+      <button class="v2-close" id="v2Close" type="button" aria-label="Fermer l'entraînement">✕</button>
+    </div>
+    <nav class="v2-tabs" id="v2Tabs" aria-label="Sections d'entraînement"></nav>
+    <div class="v2-body" id="v2Body"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<script>window.APP_HUB='index.html';window.APP_FEATURES={ serviceWorker : false };</script>
 <!-- chess.js (0.10.3) -->
 <script>/**
  * Minified by jsDelivr using Terser v5.39.0.
@@ -1006,7 +1404,7 @@ var Chess=function(r){var e="b",n="w",t=-1,o="p",i="b",f="k",u="rnbqkbnr/ppppppp
    build-versions.ps1 injecte APP_VERSION / APP_FEATURES / APP_HUB
    avant ce script pour reconstituer les versions précédentes.
    ------------------------------------------------------------ */
-const APP_VERSION = window.APP_VERSION || 'v1.10';
+const APP_VERSION = window.APP_VERSION || 'v2.0';
 const VFEAT = Object.assign({
   coach: true, style: true, analyzeGame: true,
   importGame: true, share: true, bot: true,
@@ -3519,6 +3917,8 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
+    const v2o = document.getElementById('v2Overlay');
+    if (v2o && !v2o.classList.contains('hidden')) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement && document.activeElement.tagName) || '')) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(state.ply - 1); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(state.ply + 1); }
@@ -4183,6 +4583,2591 @@ async function init() {
 }
 
 init();
+</script>
+<script>
+/* =====================================================================
+   Coach Échecs v2.0 — Entraînement total
+   Couche ajoutée au moteur existant : hub d'entraînement, séance du
+   jour, rejeu des erreurs, quiz d'ouvertures, finales guidées,
+   progression, bibliothèque, horloge, profils, motifs expliqués,
+   mode examen, coach vocal et export de fiche.
+   Tout reste local (localStorage + Stockfish embarqué).
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  const V2 = {
+    tab: 'today',
+    token: 0,
+    drill: null,
+    mistakes: null,
+    sel: null,
+    overlap: false,
+    archived: {},
+    motifIndex: null,
+    motifSig: '',
+    lastGuess: null,
+    guessPending: null,
+    libFilter: 'all',
+    libSearch: '',
+    exam: false,
+    contrast: false,
+    voice: false,
+    quiz: { stats: {} },
+    clock: { preset: 'off', w: 300, b: 300, base: 300, inc: 0, running: false, started: false, last: 0, flagged: null },
+    puzzles: [
+      { name: 'Mat du couloir', fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', goal: 'mate', hint: 'La tour monte sur la 8e rangée : les pions noirs ferment la porte.', solution: ['Ra8#'] },
+      { name: 'Couloir royal', fen: '7k/6pp/8/8/8/8/8/R5K1 w - - 0 1', goal: 'mate', hint: 'Même idée, avec le roi noir dans le coin.', solution: ['Ra8#'] },
+      { name: 'Roi nu', fen: '7k/8/6K1/8/8/8/8/R7 w - - 0 1', goal: 'mate', hint: 'Le roi blanc couvre les cases de fuite, la tour donne le mat.', solution: ['Ra8#'] },
+      { name: 'Dame au coin', fen: '7k/8/5K2/8/8/8/8/6Q1 w - - 0 1', goal: 'mate', hint: 'La dame peut venir tout près, protégée par le roi.', solution: ['Qg7#'] },
+      { name: 'Reine et roi', fen: '7k/8/6K1/8/8/8/8/5Q2 w - - 0 1', goal: 'mate', hint: 'La dame monte sur la 8e rangée, protégée par le roi.', solution: ['Qf8#'] }
+    ],
+    endgames: [
+      { name: 'Le couloir', fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', goal: 'mate', hint: 'Les pions noirs bouchent la 8e rangée : la tour y entre.' },
+      { name: 'Dame contre roi', fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1', goal: 'mate', hint: 'Rapproche la dame et le roi. Attention au pat : laisse toujours une case au roi noir.' },
+      { name: 'Tour contre roi', fen: '8/8/8/4k3/8/8/8/3RK3 w - - 0 1', goal: 'mate', hint: "Utilise l'escalier : la tour coupe une rangée, le roi blanc suit." },
+      { name: 'Roi et pion', fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1', goal: 'promote', hint: 'Le roi blanc doit escorter le pion jusqu\'à la promotion.' },
+      { name: 'Les deux tours', fen: '7k/8/6K1/8/8/8/8/R5R1 w - - 0 1', goal: 'mate', hint: 'Une tour coupe la 8e rangée, l\'autre surveille g8. Le roi blanc ferme la fuite.' }
+    ]
+  };
+  window.V2 = V2;
+
+  const LS = {
+    profiles: 'cc.profiles',
+    bucket: 'cc.bucket.',
+    lib: 'cc.library',
+    prog: 'cc.progress',
+    quiz: 'cc.quiz',
+    clock: 'cc.v2.clock',
+    exam: 'cc.v2.exam',
+    guess: 'cc.v2.guess',
+    voice: 'cc.v2.voice',
+    contrast: 'cc.v2.contrast'
+  };
+  const PROFILE_KEYS = ['cc.memory', 'cc.save', 'cc.library', 'cc.progress', 'cc.quiz'];
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function writeJson(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); }
+    catch (e) { toast('Stockage local plein : impossible de sauvegarder.'); }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function dayKey(d) {
+    const x = d || new Date();
+    return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate());
+  }
+  function shortDate(ts) {
+    const d = new Date(ts);
+    return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function downloadFile(name, text, type) {
+    try {
+      const blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    } catch (e) { toast('Téléchargement impossible.'); }
+  }
+  function speak(text) {
+    if (!V2.voice) return;
+    try {
+      if (!('speechSynthesis' in window) || !text) return;
+      const u = new SpeechSynthesisUtterance(String(text).replace(/[+#*=]/g, ' '));
+      u.lang = 'fr-FR';
+      u.rate = 1.03;
+      u.pitch = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ============================================================
+     Profils locaux
+     ============================================================ */
+  function profilesInit() {
+    let d = readJson(LS.profiles, null);
+    if (!d || !Array.isArray(d.list) || !d.list.length) {
+      d = { list: [{ id: 'principal', name: 'Moi' }], active: 'principal' };
+    }
+    d.list = d.list.filter(function (p) { return p && p.id && p.name; }).slice(0, 12);
+    if (!d.list.length) d.list = [{ id: 'principal', name: 'Moi' }];
+    if (!d.list.some(function (p) { return p.id === d.active; })) d.active = d.list[0].id;
+    V2.profiles = d;
+    V2.active = d.active;
+    writeJson(LS.profiles, d);
+  }
+  function profileById(id) {
+    const list = (V2.profiles && V2.profiles.list) || [];
+    return list.find(function (p) { return p.id === id; }) || list[0] || { id: 'principal', name: 'Moi' };
+  }
+  function activeProfile() { return profileById(V2.active); }
+  function collectProfileData() {
+    const out = {};
+    PROFILE_KEYS.forEach(function (k) {
+      const v = localStorage.getItem(k);
+      if (v != null) out[k] = v;
+    });
+    return out;
+  }
+  function applyProfileData(d) {
+    PROFILE_KEYS.forEach(function (k) {
+      try {
+        if (d && d[k] != null) localStorage.setItem(k, d[k]);
+        else localStorage.removeItem(k);
+      } catch (e) {}
+    });
+  }
+  function resetGameState() {
+    cancelBot();
+    state.startFen = null;
+    state.moves = [];
+    state.ply = 0;
+    state.selected = null;
+    state.snap = null;
+    state.gameEvals = null;
+    state.review = null;
+    state.recorded = false;
+    newGameId();
+    resetLive();
+    const chart = $('#chart');
+    if (chart) chart.classList.add('hidden');
+  }
+  function switchProfile(id) {
+    if (!id || id === V2.active) return;
+    try { saveMemory(); saveSession(); v2SaveLib(); v2SaveProgress(); v2SaveQuiz(); } catch (e) {}
+    try { writeJson(LS.bucket + V2.active, collectProfileData()); } catch (e) {}
+    V2.profiles.active = id;
+    V2.active = id;
+    writeJson(LS.profiles, V2.profiles);
+    applyProfileData(readJson(LS.bucket + id, null));
+    state.memory = { v: 1, games: [], adapt: { botOffset: 0, lastResults: [] } };
+    loadMemory();
+    refreshMemoryProfile();
+    updateMemoryUi();
+    v2LibLoad();
+    V2.prog = readJson(LS.prog, null);
+    v2InitProgress();
+    V2.quiz = readJson(LS.quiz, null);
+    v2InitQuiz();
+    resetGameState();
+    render();
+    v2ResetClock();
+    v2ClearGuess();
+    V2.lastGuess = null;
+    V2.quizQ = null;
+    V2.quizAnswered = false;
+    V2.quizAnsweredPick = -1;
+    if (!restoreSession()) maybeAnalyze(true);
+    if (V2.hubOpen) v2StopMain();
+    v2RefreshProfileUi();
+    v2RenderTab();
+    toast('Profil « ' + activeProfile().name + ' » chargé.');
+  }
+  function addProfile(name) {
+    const clean = String(name || '').trim().slice(0, 18);
+    if (!clean) { toast('Donne un nom au profil.'); return; }
+    if ((V2.profiles.list || []).length >= 12) { toast('Douze profils maximum.'); return; }
+    const id = 'p' + Date.now().toString(36);
+    V2.profiles.list.push({ id: id, name: clean });
+    writeJson(LS.profiles, V2.profiles);
+    switchProfile(id);
+    toast('Profil « ' + clean + ' » créé.');
+  }
+  function renameProfile(id, name) {
+    const p = profileById(id);
+    const clean = String(name || '').trim().slice(0, 18);
+    if (!clean) return;
+    p.name = clean;
+    writeJson(LS.profiles, V2.profiles);
+    v2RefreshProfileUi();
+    v2RenderTab();
+    toast('Profil renommé.');
+  }
+  function deleteProfile(id) {
+    if ((V2.profiles.list || []).length <= 1) { toast('Gardien du dernier profil : impossible à supprimer.'); return; }
+    const p = profileById(id);
+    if (!window.confirm('Supprimer le profil « ' + p.name + ' » et toutes ses données locales ?')) return;
+    if (id === V2.active) {
+      const other = V2.profiles.list.find(function (x) { return x.id !== id; });
+      switchProfile(other.id);
+    }
+    V2.profiles.list = V2.profiles.list.filter(function (x) { return x.id !== id; });
+    writeJson(LS.profiles, V2.profiles);
+    try { localStorage.removeItem(LS.bucket + id); } catch (e) {}
+    v2RefreshProfileUi();
+    v2RenderTab();
+    toast('Profil supprimé.');
+  }
+  function v2RefreshProfileUi() {
+    const list = (V2.profiles && V2.profiles.list) || [];
+    ['#profileSelect', '#profileQuick'].forEach(function (sel) {
+      const el = $(sel);
+      if (!el) return;
+      el.innerHTML = list.map(function (p) {
+        return '<option value="' + esc(p.id) + '"' + (p.id === V2.active ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+      }).join('');
+      el.value = V2.active;
+    });
+    const tag = $('#profileTag');
+    if (tag) tag.textContent = activeProfile().name;
+  }
+
+  /* ============================================================
+     Progression et séance du jour
+     ============================================================ */
+  function v2InitProgress() {
+    let d = V2.prog;
+    if (!d || typeof d !== 'object') d = {};
+    if (!d.days || typeof d.days !== 'object') d.days = {};
+    if (!d.totals) d.totals = {};
+    ['m', 'mOk', 'q', 'qOk', 'e', 'eOk', 'g', 'gExact'].forEach(function (k) {
+      if (typeof d.totals[k] !== 'number') d.totals[k] = 0;
+    });
+    d.v = 1;
+    V2.prog = d;
+  }
+  function v2SaveProgress() {
+    v2InitProgress();
+    writeJson(LS.prog, V2.prog);
+  }
+  function v2Day() {
+    v2InitProgress();
+    const k = dayKey();
+    if (!V2.prog.days[k]) V2.prog.days[k] = {};
+    const d = V2.prog.days[k];
+    ['m', 'mOk', 'q', 'qOk', 'e', 'eOk', 'g', 'gExact'].forEach(function (x) {
+      if (typeof d[x] !== 'number') d[x] = 0;
+    });
+    return d;
+  }
+  function v2DayActivity(d) {
+    if (!d) return 0;
+    return (d.m || 0) + (d.q || 0) + (d.e || 0) + (d.g || 0);
+  }
+  function v2Streak() {
+    let n = 0;
+    const d = new Date();
+    if (v2DayActivity(V2.prog.days[dayKey(d)]) === 0) d.setDate(d.getDate() - 1);
+    for (let i = 0; i < 400; i++) {
+      const key = dayKey(d);
+      if (v2DayActivity(V2.prog.days[key]) > 0) { n++; d.setDate(d.getDate() - 1); }
+      else break;
+    }
+    return n;
+  }
+  function v2Mark(kind, ok) {
+    v2InitProgress();
+    const day = v2Day();
+    const t = V2.prog.totals;
+    if (!day[kind]) day[kind] = 0;
+    day[kind]++;
+    t[kind]++;
+    if (ok) {
+      const kk = kind + 'Ok';
+      if (!day[kk]) day[kk] = 0;
+      day[kk]++;
+      t[kk]++;
+    }
+    v2SaveProgress();
+  }
+  function v2SessionState() {
+    const d = v2Day();
+    return {
+      m: Math.min(d.m || 0, 2),
+      q: Math.min(d.q || 0, 1),
+      e: Math.min(d.e || 0, 1),
+      done: (d.m || 0) >= 2 && (d.q || 0) >= 1 && (d.e || 0) >= 1
+    };
+  }
+
+  /* ============================================================
+     Bibliothèque de parties
+     ============================================================ */
+  function v2LibLoad() {
+    let a = readJson(LS.lib, []);
+    if (!Array.isArray(a)) a = [];
+    V2.lib = a.filter(function (g) { return g && g.id && Array.isArray(g.moves); }).slice(-120);
+  }
+  function v2SaveLib() {
+    if (!Array.isArray(V2.lib)) V2.lib = [];
+    writeJson(LS.lib, V2.lib.slice(-120));
+  }
+  function v2ResultOfStart(startFen, moves) {
+    try {
+      const g = new Chess();
+      if (startFen) g.load(startFen);
+      for (let i = 0; i < moves.length; i++) if (!g.move(moves[i])) return '?';
+      return resultOf(g);
+    } catch (e) { return '?'; }
+  }
+  function v2DetectOpening(moves) {
+    let best = null;
+    let bestLen = 0;
+    ['w', 'b'].forEach(function (side) {
+      (OPENINGS[side] || []).forEach(function (op) {
+        (op.lines || []).forEach(function (line) {
+          let n = 0;
+          while (n < line.length && n < moves.length && line[n] === moves[n]) n++;
+          if (n > bestLen) { bestLen = n; best = op; }
+        });
+      });
+    });
+    return best ? best.name : 'Libre';
+  }
+  function v2AccuracyFromQuals(quals, vsBot) {
+    if (!quals) return null;
+    let sum = 0, n = 0;
+    Object.keys(quals).forEach(function (k) {
+      const ply = +k;
+      if (vsBot && ply % 2 === 0) return;
+      const q = quals[k];
+      if (QUAL_SCORE[q] == null) return;
+      sum += QUAL_SCORE[q];
+      n++;
+    });
+    return n ? Math.round((sum / n) * 100) : null;
+  }
+  function v2PgnFor(game) {
+    const g = new Chess();
+    const headers = game.headers || {};
+    if (game.startFen) {
+      try { g.load(game.startFen); } catch (e) {}
+    }
+    (game.moves || []).forEach(function (san) { try { g.move(san); } catch (e) {} });
+    const d = new Date(game.ts || Date.now());
+    g.header('Event', headers.Event || 'Coach Échecs — partie');
+    g.header('Site', 'Local');
+    g.header('Date', d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()));
+    g.header('White', headers.White || (game.vsBot ? 'Joueur' : 'Blancs'));
+    g.header('Black', headers.Black || (game.vsBot ? 'Stockfish' : 'Noirs'));
+    g.header('Result', game.result && game.result !== '?' ? game.result : '*');
+    if (game.startFen) { g.header('SetUp', '1'); g.header('FEN', game.startFen); }
+    return g.pgn({ max_width: 88, newline_char: '\n' });
+  }
+  function v2ArchiveCurrent(force) {
+    const id = state.gameId || ('game' + Date.now().toString(36));
+    if (!force && V2.archived[id]) return null;
+    if (!state.moves.length) return null;
+    const g = positionAt(state.moves.length);
+    const result = g.game_over() ? resultOf(g) : '?';
+    const review = state.review && state.review.signature === state.moves.join(' ') ? state.review : null;
+    const quals = snapshotQualities();
+    const entry = {
+      id: id,
+      ts: Date.now(),
+      vsBot: !!state.bot.enabled,
+      elo: state.elo,
+      startFen: state.startFen || null,
+      moves: state.moves.slice(),
+      result: result,
+      reason: g.game_over() ? 'end' : 'abandon',
+      opening: v2DetectOpening(state.moves),
+      accuracyW: review ? review.accuracy.w : v2AccuracyFromQuals(quals, true),
+      accuracyB: review ? review.accuracy.b : v2AccuracyFromQuals(quals, false),
+      counts: review ? review.counts : null,
+      quals: quals
+    };
+    entry.pgn = v2PgnFor(entry);
+    V2.lib = (V2.lib || []).filter(function (x) { return x.id !== id; });
+    V2.lib.push(entry);
+    if (V2.lib.length > 120) V2.lib = V2.lib.slice(-120);
+    V2.archived[id] = 1;
+    v2SaveLib();
+    return entry;
+  }
+  function v2LibOutcome(e) {
+    if (!e || e.result === '?') return 'Inachevée';
+    if (e.result === '1/2') return 'Nulle';
+    if (e.vsBot) return e.result === '1-0' ? 'Victoire' : 'Défaite';
+    return e.result === '1-0' ? 'Blancs gagnent' : 'Noirs gagnent';
+  }
+  function v2LibClass(e) {
+    if (!e || e.result === '?') return '';
+    if (e.result === '1/2') return '';
+    if (e.vsBot) return e.result === '1-0' ? 'pos' : 'neg';
+    return '';
+  }
+
+  /* ============================================================
+     Motifs tactiques expliqués
+     ============================================================ */
+  const V2_MOTIF_CACHE = new Map();
+  const V2_PIECE_FR = { p: 'pion', n: 'cavalier', b: 'fou', r: 'tour', q: 'dame', k: 'roi' };
+  const V2_KN = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+  const V2_KING = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+  const V2_ROOK = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const V2_BISH = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+
+  function pieceFr(t) { return V2_PIECE_FR[t] || 'pièce'; }
+  function pieceLe(t) { return (t === 'r' || t === 'q') ? 'la ' + pieceFr(t) : 'le ' + pieceFr(t); }
+  function sqRC(sq) { return { r: 8 - parseInt(sq[1], 10), c: FILES.indexOf(sq[0]) }; }
+  function atRC(b, r, c) { return (r >= 0 && r < 8 && c >= 0 && c < 8) ? b[r][c] : null; }
+  function sqName(r, c) { return FILES[c] + (8 - r); }
+
+  function attackSquares(g, sq, type, color) {
+    const b = g.board();
+    const pos = sqRC(sq);
+    const out = [];
+    if (type === 'n') {
+      V2_KN.forEach(function (d) {
+        const p = atRC(b, pos.r + d[0], pos.c + d[1]);
+        if (p && p.color !== color) out.push({ sq: sqName(pos.r + d[0], pos.c + d[1]), p: p });
+      });
+    } else if (type === 'k') {
+      V2_KING.forEach(function (d) {
+        const p = atRC(b, pos.r + d[0], pos.c + d[1]);
+        if (p && p.color !== color) out.push({ sq: sqName(pos.r + d[0], pos.c + d[1]), p: p });
+      });
+    } else if (type === 'p') {
+      const dr = color === 'w' ? -1 : 1;
+      [-1, 1].forEach(function (dc) {
+        const p = atRC(b, pos.r + dr, pos.c + dc);
+        if (p && p.color !== color) out.push({ sq: sqName(pos.r + dr, pos.c + dc), p: p });
+      });
+    } else {
+      const dirs = type === 'b' ? V2_BISH : type === 'r' ? V2_ROOK : V2_BISH.concat(V2_ROOK);
+      dirs.forEach(function (d) {
+        for (let k = 1; k < 8; k++) {
+          const rr = pos.r + d[0] * k;
+          const cc = pos.c + d[1] * k;
+          const p = atRC(b, rr, cc);
+          if (!p) continue;
+          if (p.color !== color) out.push({ sq: sqName(rr, cc), p: p });
+          break;
+        }
+      });
+    }
+    return out;
+  }
+  function findKingSq(g, color) {
+    const b = g.board();
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const p = b[r][c];
+      if (p && p.type === 'k' && p.color === color) return sqName(r, c);
+    }
+    return null;
+  }
+  function checkers(g, kingColor) {
+    const ks = findKingSq(g, kingColor);
+    if (!ks) return [];
+    const b = g.board();
+    const enemy = kingColor === 'w' ? 'b' : 'w';
+    const out = [];
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const p = b[r][c];
+      if (!p || p.color !== enemy) continue;
+      if (attackSquares(g, sqName(r, c), p.type, enemy).some(function (a) { return a.sq === ks; })) {
+        out.push(sqName(r, c));
+      }
+    }
+    return out;
+  }
+  function pinTargets(g, sq, type, color) {
+    if (type !== 'b' && type !== 'r' && type !== 'q') return [];
+    const b = g.board();
+    const pos = sqRC(sq);
+    const dirs = type === 'b' ? V2_BISH : type === 'r' ? V2_ROOK : V2_BISH.concat(V2_ROOK);
+    const out = [];
+    dirs.forEach(function (d) {
+      let first = null;
+      for (let k = 1; k < 8; k++) {
+        const rr = pos.r + d[0] * k;
+        const cc = pos.c + d[1] * k;
+        const p = atRC(b, rr, cc);
+        if (!p) continue;
+        if (p.color === color) break;
+        if (!first) { first = { p: p, sq: sqName(rr, cc) }; continue; }
+        if (p.type === 'k' && first.p.type !== 'k') out.push(first);
+        break;
+      }
+    });
+    return out;
+  }
+  function isHangingAfter(g, mv) {
+    if (!g || g.turn() === mv.color) return false;
+    const captures = g.moves({ verbose: true }).filter(function (m) { return m.to === mv.to && m.captured; });
+    if (!captures.length) return false;
+    const val = PIECE_VAL[mv.piece] || 0;
+    for (let i = 0; i < captures.length; i++) {
+      const cap = captures[i];
+      const attacker = PIECE_VAL[cap.piece] || 0;
+      if (attacker < val) return true;
+      const test = new Chess(g.fen());
+      const done = test.move({ from: cap.from, to: cap.to, promotion: cap.promotion });
+      if (!done) continue;
+      const canRecapture = test.moves({ verbose: true }).some(function (m) { return m.to === mv.to && m.captured; });
+      if (!canRecapture && attacker <= val) return true;
+    }
+    return false;
+  }
+
+  function computeMotif(fen, san) {
+    const g = new Chess(fen);
+    let mv = null;
+    try { mv = g.move(san); } catch (e) { return null; }
+    if (!mv) return null;
+    const color = mv.color;
+    const enemy = color === 'w' ? 'b' : 'w';
+    if (g.in_checkmate()) {
+      const ks = findKingSq(g, enemy);
+      const row = ks ? parseInt(ks[1], 10) : 0;
+      if ((row === 1 || row === 8) && (mv.piece === 'r' || mv.piece === 'q')) {
+        return { code: 'backrank', label: 'Mat du couloir', text: 'Le roi adverse est enfermé par ses propres pions : la dernière rangée est fatale.' };
+      }
+      return { code: 'mate', label: 'Échec et mat', text: 'Le roi adverse n\'a plus aucune case : la partie est gagnée.' };
+    }
+    if (mv.promotion) {
+      return { code: 'promo', label: 'Promotion', text: 'Le pion atteint la dernière rangée et devient ' + ((mv.promotion === 'q' || mv.promotion === 'r') ? 'une ' : 'un ') + pieceFr(mv.promotion) + '.' };
+    }
+    if (mv.flags.indexOf('k') >= 0 || mv.flags.indexOf('q') >= 0) {
+      return { code: 'castle', label: 'Roque', text: 'Le roi se met à l\'abri et la tour entre dans le jeu.' };
+    }
+
+    const attacked = attackSquares(g, mv.to, mv.piece, color);
+    const seen = {};
+    const forkTargets = attacked.filter(function (a) {
+      if (seen[a.sq]) return false;
+      seen[a.sq] = 1;
+      return a.p.type === 'k' || (PIECE_VAL[a.p.type] || 0) >= 3;
+    });
+    const pins = pinTargets(g, mv.to, mv.piece, color);
+    const inCheck = g.in_check();
+    const chk = inCheck ? checkers(g, enemy) : [];
+    const discovered = inCheck && chk.length && !chk.some(function (s) { return s === mv.to; });
+
+    if (inCheck) {
+      if (chk.length > 1) return { code: 'double', label: 'Échec double', text: 'Deux pièces attaquent le roi en même temps : seule la fuite est possible.' };
+      if (discovered) return { code: 'discovered', label: 'Échec à la découverte', text: 'Une autre pièce révèle l\'attaque sur le roi en bougeant.' };
+      if (forkTargets.length >= 2) {
+        return { code: 'forkcheck', label: 'Échec + fourchette', text: 'Le roi doit répondre, et une autre pièce est attaquée en même temps.' };
+      }
+      return { code: 'check', label: 'Échec', text: 'Le roi adverse doit parer l\'échec immédiatement.' };
+    }
+    if (forkTargets.length >= 2) {
+      const names = forkTargets.map(function (a) { return pieceFr(a.p.type); });
+      return { code: 'fork', label: 'Fourchette', text: 'La pièce attaque ' + names.slice(0, 2).join(' et ') + ' en même temps : l\'adversaire ne peut pas tout défendre.' };
+    }
+    if (pins.length) {
+      return { code: 'pin', label: 'Clouage', text: 'La pièce attaquée ne peut pas bouger sans exposer son roi.' };
+    }
+
+    const hanging = isHangingAfter(g, mv);
+    const capturedVal = mv.captured ? (PIECE_VAL[mv.captured] || 0) : 0;
+    const movedVal = PIECE_VAL[mv.piece] || 0;
+    if (hanging && capturedVal < movedVal) {
+      return {
+        code: 'sacrifice',
+        label: 'Sacrifice',
+        text: 'Tu offres ' + (movedVal > 1 ? 'du matériel' : 'un pion') + ' pour gagner du temps ou une attaque.',
+        hanging: true,
+        hangingText: 'La pièce peut être prise sans compensation immédiate.'
+      };
+    }
+    if (hanging) {
+      return {
+        code: 'hanging',
+        label: 'Pièce en prise',
+        text: (mv.piece === 'r' || mv.piece === 'q') ? ('Ta ' + pieceFr(mv.piece) + ' peut être prise.') : ('Ton ' + pieceFr(mv.piece) + ' peut être pris.'),
+        hanging: true,
+        hangingText: 'La pièce peut être prise sans compensation.'
+      };
+    }
+    if (mv.captured) {
+      return { code: 'capture', label: 'Prise', text: 'Tu prends ' + pieceLe(mv.captured) + '.' };
+    }
+    if (mv.piece === 'p') {
+      return { code: 'pawn', label: 'Poussée de pion', text: 'Le pion gagne de l\'espace et ouvre des lignes.' };
+    }
+    const le = pieceLe(mv.piece);
+    return { code: 'normal', label: 'Coup positionnel', text: le.charAt(0).toUpperCase() + le.slice(1) + ' se place pour la suite.' };
+  }
+
+  function motifFor(fen, san, quality) {
+    const key = fen + '|' + san;
+    let base = V2_MOTIF_CACHE.get(key);
+    if (base === undefined) {
+      base = computeMotif(fen, san);
+      if (!base) return null;
+      if (V2_MOTIF_CACHE.size > 600) V2_MOTIF_CACHE.clear();
+      V2_MOTIF_CACHE.set(key, base);
+    }
+    if (!base) return null;
+    if (quality && (quality === 'inacc' || quality === 'mist' || quality === 'blunder') && base.hanging) {
+      return {
+        code: 'hanging',
+        label: 'Pièce en prise',
+        text: base.hangingText || 'La pièce peut être prise sans compensation.'
+      };
+    }
+    return base;
+  }
+
+  function buildMotifIndex() {
+    const sig = (state.startFen || '') + '|' + state.moves.join(' ');
+    if (V2.motifSig === sig && V2.motifIndex) return;
+    const out = {};
+    try {
+      const g = new Chess();
+      if (state.startFen) g.load(state.startFen);
+      for (let i = 0; i < state.moves.length; i++) {
+        const fen = g.fen();
+        const san = state.moves[i];
+        let mv = null;
+        try { mv = g.move(san); } catch (e) { mv = null; }
+        if (!mv) break;
+        out[i + 1] = { fen: fen, san: san };
+      }
+    } catch (e) {}
+    V2.motifIndex = out;
+    V2.motifSig = sig;
+  }
+  function decorateMoves() {
+    buildMotifIndex();
+    document.querySelectorAll('#moves [data-ply]').forEach(function (btn) {
+      const ply = +btn.dataset.ply;
+      const item = V2.motifIndex && V2.motifIndex[ply];
+      if (!item) return;
+      const q = qualityOf(ply);
+      const m = motifFor(item.fen, item.san, q);
+      if (m) {
+        btn.title = m.label + ' — ' + m.text;
+        btn.dataset.motif = m.label;
+      }
+    });
+  }
+  function updateMoveWhy() {
+    const el = $('#moveWhy');
+    if (!el) return;
+    const ply = state.ply;
+    if (!ply) {
+      el.innerHTML = '<span class="v2-muted">Clique un coup pour voir son motif et son idée.</span>';
+      return;
+    }
+    const item = V2.motifIndex && V2.motifIndex[ply];
+    if (!item) { el.innerHTML = ''; return; }
+    const q = qualityOf(ply);
+    const m = motifFor(item.fen, item.san, q);
+    if (!m) { el.innerHTML = ''; return; }
+    const qs = q && QUALITY[q] ? ' <span class="qm qm-' + q + '">' + QUALITY[q].label + '</span>' : '';
+    el.innerHTML = '<b>' + esc(m.label) + '</b> · ' + esc(m.text) + qs;
+  }
+  function updateBestMotif() {
+    const el = $('#bestMotif');
+    if (!el) return;
+    const snap = state.snap;
+    if (!snap || !snap.lines || !snap.lines.length) { el.innerHTML = ''; return; }
+    try {
+      if (posKey(snap.fen) !== posKey(positionAt(state.ply).fen())) { el.innerHTML = ''; return; }
+    } catch (e) { el.innerHTML = ''; return; }
+    try {
+      const top = suggestionLine(snap);
+      const m = top && top.sans && top.sans[0] ? motifFor(snap.fen, top.sans[0], 'best') : null;
+      el.innerHTML = m ? '<b>' + esc(m.label) + '</b> · ' + esc(m.text) : '';
+    } catch (e) { el.innerHTML = ''; }
+  }
+
+  /* ============================================================
+     Horloge d'entraînement
+     ============================================================ */
+  const V2_CLOCKS = {
+    off: null,
+    '3+2': { base: 180, inc: 2 },
+    '5+0': { base: 300, inc: 0 },
+    '10+5': { base: 600, inc: 5 },
+    '15+10': { base: 900, inc: 10 },
+    '30+0': { base: 1800, inc: 0 }
+  };
+  function fmtClock(sec) {
+    sec = Math.max(0, sec || 0);
+    if (sec >= 60) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return m + ':' + pad2(s);
+    }
+    return '0:' + pad2(Math.ceil(sec));
+  }
+  function v2ClockLoad() {
+    const d = readJson(LS.clock, null);
+    V2.clock.preset = d && V2_CLOCKS[d.preset] !== undefined ? d.preset : 'off';
+  }
+  function v2ClockSet(preset) {
+    if (V2_CLOCKS[preset] === undefined) preset = 'off';
+    V2.clock.preset = preset;
+    writeJson(LS.clock, { preset: preset });
+    v2ResetClock();
+    v2SyncControls();
+    toast(preset === 'off' ? 'Horloge désactivée.' : 'Horloge réglée sur ' + preset + '.');
+  }
+  function v2ResetClock() {
+    const cfg = V2_CLOCKS[V2.clock.preset] || null;
+    V2.clock.base = cfg ? cfg.base : 0;
+    V2.clock.inc = cfg ? cfg.inc : 0;
+    V2.clock.w = V2.clock.base;
+    V2.clock.b = V2.clock.base;
+    V2.clock.started = false;
+    V2.clock.running = false;
+    V2.clock.flagged = null;
+    V2.clock.last = 0;
+    v2ClockUpdate();
+  }
+  function v2ClockMaybeStart() {
+    if (!V2_CLOCKS[V2.clock.preset]) return;
+    if (state.moves.length < 1) return;
+    const g = positionAt(state.ply);
+    if (g.game_over()) return;
+    if (!V2.clock.started) {
+      V2.clock.started = true;
+      V2.clock.running = true;
+      V2.clock.last = Date.now();
+    }
+  }
+  function v2ClockAddInc(side) {
+    if (!V2_CLOCKS[V2.clock.preset] || V2.clock.flagged) return;
+    if (!V2.clock.started) return;
+    V2.clock[side] += V2.clock.inc || 0;
+    v2ClockUpdate();
+  }
+  function v2ClockFlag(side) {
+    if (V2.clock.flagged) return;
+    V2.clock.flagged = side;
+    V2.clock.running = false;
+    V2.clock[side] = 0;
+    v2ClockUpdate();
+    toast('Temps écoulé : les ' + (side === 'w' ? 'Blancs' : 'Noirs') + ' perdent.', 6000);
+    speak('Temps écoulé. Les ' + (side === 'w' ? 'Blancs' : 'Noirs') + ' perdent.');
+    try {
+      if (state.moves.length >= 4 && !state.recorded) {
+        const e = recordGame('temps');
+        if (e) {
+          e.result = side === 'w' ? '0-1' : '1-0';
+          e.reason = 'end';
+          saveMemory();
+          refreshMemoryProfile();
+          updateMemoryUi();
+          const lib = (V2.lib || []).find(function (x) { return x.id === e.id; });
+          if (lib) {
+            lib.result = e.result;
+            lib.reason = 'end';
+            try { lib.pgn = v2PgnFor(lib); } catch (err2) {}
+            v2SaveLib();
+          }
+        }
+      }
+    } catch (err) {}
+  }
+  function v2ClockTick() {
+    if (!V2_CLOCKS[V2.clock.preset] || !V2.clock.started) { v2ClockUpdate(); return; }
+    if (V2.clock.flagged) { v2ClockUpdate(); return; }
+    let g;
+    try { g = positionAt(state.ply); } catch (e) { return; }
+    const live = state.ply === state.moves.length && !g.game_over();
+    if (!live) {
+      V2.clock.running = false;
+      v2ClockUpdate();
+      return;
+    }
+    if (!V2.clock.running) {
+      V2.clock.running = true;
+      V2.clock.last = Date.now();
+      v2ClockUpdate();
+      return;
+    }
+    const now = Date.now();
+    let dt = (now - (V2.clock.last || now)) / 1000;
+    if (!isFinite(dt) || dt < 0) dt = 0;
+    if (dt > 3) dt = 3;
+    V2.clock.last = now;
+    const turn = g.turn();
+    V2.clock[turn] = Math.max(0, V2.clock[turn] - dt);
+    if (V2.clock[turn] <= 0.001) v2ClockFlag(turn);
+    v2ClockUpdate();
+  }
+  function v2ClockUpdate() {
+    const box = $('#clockMini');
+    if (!box) return;
+    const on = !!V2_CLOCKS[V2.clock.preset];
+    box.classList.toggle('hidden', !on);
+    if (!on) return;
+    const w = $('#clockW');
+    const b = $('#clockB');
+    if (!w || !b) return;
+    w.textContent = fmtClock(V2.clock.w);
+    b.textContent = fmtClock(V2.clock.b);
+    let turn = 'w';
+    let over = false;
+    try { const g = positionAt(state.ply); turn = g.turn(); over = g.game_over(); } catch (e) {}
+    const live = state.ply === state.moves.length;
+    w.classList.toggle('on', live && !over && turn === 'w' && !V2.clock.flagged);
+    b.classList.toggle('on', live && !over && turn === 'b' && !V2.clock.flagged);
+    w.classList.toggle('low', V2.clock.w < 20);
+    b.classList.toggle('low', V2.clock.b < 20);
+    box.title = 'Blancs ' + fmtClock(V2.clock.w) + ' · Noirs ' + fmtClock(V2.clock.b) + ' · ' + V2.clock.preset;
+  }
+
+  /* ============================================================
+     Modes examen / devine le coup / confort
+     ============================================================ */
+  function v2ApplyModes() {
+    let g = null;
+    try { g = positionAt(state.ply); } catch (e) {}
+    const over = !!(g && g.game_over());
+    const live = state.ply === state.moves.length;
+    const examOn = !!V2.exam && !over;
+    const humanTurn = !state.bot.enabled || (g && g.turn() === 'w');
+    const guessOn = !!V2.guessOn && !over && !V2.exam && live && humanTurn;
+    document.body.classList.toggle('v2-exam-live', examOn);
+    document.body.classList.toggle('v2-guess-live', guessOn);
+    const ep = $('#examPill');
+    if (ep) ep.classList.toggle('hidden', !examOn);
+    const gp = $('#guessPill');
+    if (gp) gp.classList.toggle('hidden', !(V2.guessOn && !V2.exam));
+    let label = V2_CLOCKS[V2.clock.preset] ? V2.clock.preset : 'libre';
+    if (V2.exam) label = 'examen';
+    else if (V2.guessOn) label = 'devine';
+    const tag = $('#comfortTag');
+    if (tag) tag.textContent = label;
+    const v = $('#guessVerdict');
+    if (v && (!V2.guessOn || V2.exam)) v.classList.add('hidden');
+  }
+  function v2SetExam(on, quiet) {
+    V2.exam = !!on;
+    if (V2.exam) { V2.guessOn = false; writeJson(LS.guess, false); }
+    writeJson(LS.exam, V2.exam);
+    v2ApplyModes();
+    v2SyncControls();
+    if (!quiet) toast(V2.exam ? "Mode examen : l'aide est masquée jusqu'à la fin de la partie." : 'Mode examen désactivé.');
+  }
+  function v2SetGuess(on, quiet) {
+    V2.guessOn = !!on;
+    if (V2.guessOn) { V2.exam = false; writeJson(LS.exam, false); }
+    writeJson(LS.guess, V2.guessOn);
+    if (!V2.guessOn) { V2.guessPending = null; v2ClearGuess(); }
+    v2ApplyModes();
+    v2SyncControls();
+    if (!quiet) toast(V2.guessOn ? 'Devine le coup : la suggestion est cachée avant chaque coup.' : 'Devine le coup désactivé.');
+  }
+  function v2SetVoice(on) {
+    V2.voice = !!on;
+    writeJson(LS.voice, V2.voice);
+    v2SyncControls();
+    if (V2.voice) speak('Coach vocal activé.');
+  }
+  function v2SetContrast(on) {
+    V2.contrast = !!on;
+    writeJson(LS.contrast, V2.contrast);
+    document.body.classList.toggle('v2-contrast', V2.contrast);
+    v2SyncControls();
+  }
+  function v2SyncControls() {
+    const map = {
+      '#examToggle': V2.exam,
+      '#guessToggle': !!V2.guessOn,
+      '#voiceToggle': V2.voice,
+      '#contrastToggle': V2.contrast,
+      '#v2Exam': V2.exam,
+      '#v2Guess': !!V2.guessOn,
+      '#v2Voice': V2.voice,
+      '#v2Contrast': V2.contrast
+    };
+    Object.keys(map).forEach(function (sel) {
+      const el = $(sel);
+      if (el) el.checked = map[sel];
+    });
+    ['#clockSelect', '#v2Clock'].forEach(function (sel) {
+      const el = $(sel);
+      if (el) el.value = V2.clock.preset;
+    });
+  }
+
+  /* ============================================================
+     Devine le coup : verdict après analyse
+     ============================================================ */
+  function v2ClearGuess() {
+    const box = $('#guessVerdict');
+    if (box) box.classList.add('hidden');
+    V2.guessPending = null;
+  }
+  function v2ShowGuessPending() {
+    const box = $('#guessVerdict');
+    if (!box) return;
+    const tag = $('#guessTag');
+    const body = $('#guessBody');
+    if (tag) tag.textContent = 'analyse…';
+    if (body) body.innerHTML = 'Ton coup <b>' + esc(V2.guessPending ? V2.guessPending.playedSan : '') + '</b> — le coach compare avec son choix…';
+    box.classList.remove('hidden');
+  }
+  function v2GuessHuman(gAfter) {
+    if (!V2.guessOn || V2.drill) return;
+    let hist = [];
+    try { hist = gAfter.history({ verbose: true }); } catch (e) {}
+    const mv = hist[hist.length - 1];
+    if (!mv) return;
+    if (state.bot.enabled && mv.color === 'b') return;
+    if (state.ply < 1) return;
+    let before = '';
+    try { before = positionAt(state.ply - 1).fen(); } catch (e) { return; }
+    let best = state.liveBest[state.ply - 1] || null;
+    if (!best && state.snap && posKey(state.snap.fen) === posKey(before) && state.snap.lines.length) {
+      try { best = suggestionLine(state.snap).first; } catch (e) {}
+    }
+    let bestSan = null;
+    if (best) { try { bestSan = pvToSan(before, [best])[0] || null; } catch (e) {} }
+    V2.guessPending = {
+      ply: state.ply,
+      beforeFen: before,
+      played: mv.from + mv.to + (mv.promotion || ''),
+      playedSan: mv.san,
+      best: best,
+      bestSan: bestSan
+    };
+    v2ShowGuessPending();
+  }
+  function v2GuessQuality(ply) {
+    const p = V2.guessPending;
+    if (!p || p.ply !== ply) return;
+    const info = state.liveQual[ply];
+    if (!info) return;
+    p.q = info.q;
+    p.loss = info.loss;
+    p.exact = !!(p.best && p.played === p.best);
+    p.ok = info.q === 'best' || info.q === 'brillant' || info.q === 'excellent' || info.q === 'good';
+    V2.guessPending = null;
+    V2.lastGuess = p;
+    v2Mark('g', p.ok);
+    if (p.exact) {
+      const day = v2Day();
+      day.gExact = (day.gExact || 0) + 1;
+      V2.prog.totals.gExact++;
+      v2SaveProgress();
+    }
+    const box = $('#guessVerdict');
+    const tag = $('#guessTag');
+    const body = $('#guessBody');
+    if (!box || !body) return;
+    const q = QUALITY[p.q] || QUALITY.good;
+    const good = p.ok;
+    const bestTxt = p.bestSan ? '<b>' + esc(p.bestSan) + '</b>' : 'le coup du coach';
+    let html = '';
+    if (p.exact) {
+      html += '<div class="v2-verdict-good">Coup exact : tu as joué le choix du coach.</div>';
+    } else {
+      html += '<div class="' + (good ? 'v2-verdict-good' : 'v2-verdict-bad') + '">' +
+        q.label + ' · ton coup <b>' + esc(p.playedSan) + '</b>, meilleur <b>' + bestTxt + '</b>' +
+        (p.loss ? ' · écart ' + (p.loss / 100).toFixed(2) + ' pion' + (p.loss >= 100 ? 's' : '') : '') + '.</div>';
+    }
+    try {
+      const mPlayed = motifFor(p.beforeFen, p.playedSan, p.q);
+      if (mPlayed) html += '<div class="v2-motif"><b>' + esc(mPlayed.label) + '</b> · ' + esc(mPlayed.text) + '</div>';
+      if (p.bestSan) {
+        const mBest = motifFor(p.beforeFen, p.bestSan, 'best');
+        if (mBest && p.bestSan !== p.playedSan) html += '<div class="v2-motif"><b>Meilleur : ' + esc(mBest.label) + '</b> · ' + esc(mBest.text) + '</div>';
+      }
+    } catch (e) {}
+    body.innerHTML = html;
+    if (tag) tag.textContent = p.exact ? 'exact' : q.label;
+    box.classList.remove('hidden');
+    speak((p.exact ? 'Coup exact. ' : q.label + '. ') + 'Le meilleur était ' + (p.bestSan || 'un autre coup') + '.');
+  }
+
+  /* ============================================================
+     Hub d'entraînement : structure et onglets
+     ============================================================ */
+  const V2_TABS = [
+    ['today', "Aujourd'hui"],
+    ['progress', 'Progression'],
+    ['mistakes', 'Mes erreurs'],
+    ['openings', 'Quiz ouvertures'],
+    ['endings', 'Finales'],
+    ['library', 'Bibliothèque'],
+    ['settings', 'Réglages']
+  ];
+  const V2_TITLES = {
+    today: 'Entraînement',
+    progress: 'Progression',
+    mistakes: 'Rejouer mes erreurs',
+    openings: "Quiz d'ouvertures",
+    endings: 'Finales guidées',
+    library: 'Bibliothèque de parties',
+    settings: 'Réglages du profil'
+  };
+
+  function v2StopMain() {
+    analysisId++;
+    state.analyzing = false;
+    try { if (engine.searching) engine.send('stop'); } catch (e) {}
+  }
+  function v2ResumeMain() {
+    V2.token++;
+    V2.drill = null;
+    V2.sel = null;
+    try { if (engine.searching) engine.send('stop'); } catch (e) {}
+    analysisId++;
+    state.analyzing = false;
+    maybeAnalyze(true);
+  }
+  function v2Open(tab) {
+    if (tab && V2_TITLES[tab]) {
+      if (V2.drill && tab !== V2.tab) { V2.drill = null; V2.token++; }
+      V2.tab = tab;
+    }
+    const box = $('#v2Overlay');
+    if (!box) return;
+    V2.hubOpen = true;
+    v2StopMain();
+    box.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    v2RenderTabs();
+    v2RenderTab();
+    const close = $('#v2Close');
+    if (close) close.focus();
+    v2ApplyModes();
+  }
+  function v2Close() {
+    const box = $('#v2Overlay');
+    if (box) box.classList.add('hidden');
+    document.body.style.overflow = '';
+    V2.hubOpen = false;
+    v2ResumeMain();
+  }
+  function v2RenderTabs() {
+    const el = $('#v2Tabs');
+    if (!el) return;
+    el.innerHTML = V2_TABS.map(function (t) {
+      return '<button type="button" class="v2-tab' + (V2.tab === t[0] ? ' on' : '') +
+        '" data-tab="' + t[0] + '">' + esc(t[1]) + '</button>';
+    }).join('');
+  }
+  function v2RenderTab() {
+    const title = $('#v2Title');
+    if (title) title.textContent = V2_TITLES[V2.tab] || 'Entraînement';
+    v2RenderTabs();
+    const body = $('#v2Body');
+    if (!body) return;
+    let html = '';
+    if (V2.drill) html = v2DrillHtml();
+    else if (V2.tab === 'today') html = v2TodayHtml();
+    else if (V2.tab === 'progress') html = v2ProgressHtml();
+    else if (V2.tab === 'mistakes') html = v2MistakeListHtml();
+    else if (V2.tab === 'openings') html = v2QuizHtml();
+    else if (V2.tab === 'endings') html = v2EndingsHtml();
+    else if (V2.tab === 'library') html = v2LibraryHtml();
+    else if (V2.tab === 'settings') html = v2SettingsHtml();
+    body.innerHTML = html;
+    if (V2.drill) v2PaintDrillBoard();
+  }
+
+  function v2TodayHtml() {
+    const s = v2SessionState();
+    const day = v2Day();
+    const p = state.profile || {};
+    const streak = v2Streak();
+    const tip = typeof memoryIntro === 'function' ? memoryIntro() : '';
+    const mPct = Math.min(100, Math.round((s.m / 2) * 100));
+    const qPct = s.q ? 100 : 0;
+    const ePct = s.e ? 100 : 0;
+    return '' +
+      '<div class="v2-hero">' +
+        '<div><h3>' + (s.done ? 'Séance du jour terminée ✔' : 'Ta séance du jour') + '</h3>' +
+        '<p>2 erreurs à rejouer · 1 quiz d\'ouverture · 1 finale guidée.<br>' +
+        (tip ? esc(tip) : 'Tout est calculé à partir de tes propres parties, sur cet ordinateur.') + '</p></div>' +
+        '<button type="button" class="primary" data-act="session:start">' + (s.done ? 'Refaire une séance' : 'Commencer') + '</button>' +
+      '</div>' +
+      '<div class="v2-kpis">' +
+        '<div class="v2-kpi"><b>' + streak + '</b><span>jours de suite</span></div>' +
+        '<div class="v2-kpi"><b>' + (p.totalGames || 0) + '</b><span>parties mémorisées</span></div>' +
+        '<div class="v2-kpi"><b>' + (p.accuracy == null ? '—' : p.accuracy + ' %') + '</b><span>précision moyenne</span></div>' +
+        '<div class="v2-kpi"><b>' + (V2.lib || []).length + '</b><span>parties archivées</span></div>' +
+      '</div>' +
+      '<div class="v2-session">' +
+        '<div class="v2-sess' + (s.m >= 2 ? ' done' : '') + '">' +
+          '<h4>Erreurs <span>' + s.m + ' / 2</span></h4>' +
+          '<p>Rejoue les positions où tu as lâché le meilleur coup.</p>' +
+          '<div class="v2-sess-bar"><i style="width:' + mPct + '%"></i></div>' +
+          '<button type="button" class="ghost-btn" data-act="session:mistakes">' + (s.m >= 2 ? 'Encore' : 'Rejouer') + '</button>' +
+        '</div>' +
+        '<div class="v2-sess' + (s.q >= 1 ? ' done' : '') + '">' +
+          '<h4>Quiz <span>' + s.q + ' / 1</span></h4>' +
+          '<p>Une question de théorie sur tes ouvertures.</p>' +
+          '<div class="v2-sess-bar"><i style="width:' + qPct + '%"></i></div>' +
+          '<button type="button" class="ghost-btn" data-act="session:quiz">' + (s.q >= 1 ? 'Encore' : 'Quiz') + '</button>' +
+        '</div>' +
+        '<div class="v2-sess' + (s.e >= 1 ? ' done' : '') + '">' +
+          '<h4>Finale <span>' + s.e + ' / 1</span></h4>' +
+          '<p>Mate ou promeus contre la défense du moteur.</p>' +
+          '<div class="v2-sess-bar"><i style="width:' + ePct + '%"></i></div>' +
+          '<button type="button" class="ghost-btn" data-act="session:endings">' + (s.e >= 1 ? 'Encore' : 'Finale') + '</button>' +
+        '</div>' +
+        '<div class="v2-sess' + (V2.guessOn ? ' done' : '') + '">' +
+          '<h4>Devine <span>' + (day.g || 0) + ' essais</span></h4>' +
+          '<p>La suggestion est cachée : joue ton coup, le coach note l\'écart.</p>' +
+          '<div class="v2-sess-bar"><i style="width:' + (V2.guessOn ? 100 : 0) + '%"></i></div>' +
+          '<button type="button" class="ghost-btn" data-act="mode:guess">' + (V2.guessOn ? 'Désactiver' : 'Activer') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v2-tools">' +
+        '<button type="button" class="ghost-btn" data-act="mode:exam">' + (V2.exam ? 'Quitter l\'examen' : 'Mode examen') + '</button>' +
+        '<button type="button" class="ghost-btn" data-act="tab:library">Voir mes parties</button>' +
+        '<button type="button" class="ghost-btn" data-act="export:progress">Exporter ma fiche</button>' +
+      '</div>' +
+      '<p class="v2-note">Astuce : la séance s\'adapte. Tant que tu n\'as pas assez de parties, les exercices utilisent une boîte de puzzles de secours. Les données restent dans ce navigateur.</p>';
+  }
+
+  function v2ProgressHtml() {
+    const p = state.profile || {};
+    const t = (V2.prog && V2.prog.totals) || {};
+    const days = (V2.prog && V2.prog.days) || {};
+    const counts = [];
+    let max = 1;
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = dayKey(d);
+      const n = v2DayActivity(days[key]);
+      if (n > max) max = n;
+      counts.push({ key: key, n: n, label: i === 0 ? 'auj.' : (i % 7 === 0 ? i + ' j' : '') });
+    }
+    const bars = counts.map(function (c) {
+      const h = c.n ? Math.max(8, Math.round((c.n / max) * 64)) : 3;
+      return '<div class="v2-bar' + (c.n ? '' : ' zero') + '" style="height:' + h + 'px" title="' + c.key + ' : ' + c.n + ' activité(s)"></div>';
+    }).join('');
+    const openRows = (p.openings || []).slice(0, 6).map(function (o) {
+      return '<tr><td>' + esc(o.key) + '</td><td>' + o.n + '</td><td class="' + (o.score >= 50 ? 'pos' : 'neg') + '">' + o.score + ' %</td></tr>';
+    }).join('') || '<tr><td colspan="3" class="v2-note">Joue quelques parties contre le bot pour voir tes ouvertures.</td></tr>';
+    const recent = (V2.lib || []).slice(-8).reverse().map(function (g) {
+      const acc = g.vsBot ? g.accuracyW : g.accuracyW;
+      return '<tr><td>' + esc(v2LibOutcome(g)) + '</td><td>' + esc(g.opening || '—') + '</td><td>' + (acc == null ? '—' : acc + ' %') + '</td><td>' + shortDate(g.ts) + '</td></tr>';
+    }).join('') || '<tr><td colspan="4" class="v2-note">Aucune partie archivée.</td></tr>';
+    const rate = function (n, ok) { return n ? Math.round((ok / n) * 100) + ' %' : '—'; };
+    const weak = p.weakPhase && typeof PHASE_LABEL !== 'undefined' ? PHASE_LABEL[p.weakPhase] : null;
+    return '' +
+      '<div class="v2-kpis">' +
+        '<div class="v2-kpi"><b>' + (p.totalGames || 0) + '</b><span>parties</span></div>' +
+        '<div class="v2-kpi"><b>' + (p.accuracy == null ? '—' : p.accuracy + ' %') + '</b><span>précision</span></div>' +
+        '<div class="v2-kpi"><b>' + (p.blunderRate == null ? '—' : Math.round(p.blunderRate * 100) + ' %') + '</b><span>gaffes</span></div>' +
+        '<div class="v2-kpi"><b>' + v2Streak() + '</b><span>jours de suite</span></div>' +
+      '</div>' +
+      '<div class="v2-side" style="margin-bottom:14px">' +
+        '<h3>30 derniers jours</h3>' +
+        '<p class="v2-muted">Chaque barre compte les exercices et les coups devinés. La régularité compte plus que la durée.</p>' +
+        '<div class="v2-bars">' + bars + '</div>' +
+        '<div class="v2-legend"><span>il y a 30 jours</span><span>aujourd\'hui</span></div>' +
+      '</div>' +
+      '<div class="v2-drill" style="grid-template-columns:1fr 1fr">' +
+        '<div class="v2-side"><h3>Ouvertures</h3>' +
+          '<table class="v2-table"><thead><tr><th>Ligne</th><th>Parties</th><th>Score</th></tr></thead><tbody>' + openRows + '</tbody></table>' +
+          (weak ? '<p class="v2-note">Phase la plus fragile : <b>' + esc(weak) + '</b>.</p>' : '') +
+        '</div>' +
+        '<div class="v2-side"><h3>Entraînement</h3>' +
+          '<table class="v2-table"><tbody>' +
+            '<tr><td>Erreurs rejouées</td><td>' + (t.m || 0) + '</td><td>' + rate(t.m, t.mOk) + '</td></tr>' +
+            '<tr><td>Quiz d\'ouvertures</td><td>' + (t.q || 0) + '</td><td>' + rate(t.q, t.qOk) + '</td></tr>' +
+            '<tr><td>Finales guidées</td><td>' + (t.e || 0) + '</td><td>' + rate(t.e, t.eOk) + '</td></tr>' +
+            '<tr><td>Coups devinés</td><td>' + (t.g || 0) + '</td><td>' + rate(t.g, t.gOk) + '</td></tr>' +
+          '</tbody></table>' +
+          '<p class="v2-note">Coups exacts : <b>' + (t.gExact || 0) + '</b>.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v2-side" style="margin-top:14px"><h3>Dernières parties</h3>' +
+        '<table class="v2-table"><thead><tr><th>Résultat</th><th>Ouverture</th><th>Précision</th><th>Date</th></tr></thead><tbody>' + recent + '</tbody></table>' +
+      '</div>' +
+      '<div class="v2-tools" style="margin-top:14px">' +
+        '<button type="button" class="ghost-btn" data-act="export:progress">Exporter ma fiche</button>' +
+        '<button type="button" class="ghost-btn v2-danger" data-act="progress:reset">Réinitialiser la progression</button>' +
+      '</div>';
+  }
+
+  function v2LibMatches() {
+    const base = (V2.lib || []).slice().sort(function (a, b) { return b.ts - a.ts; });
+    const q = (V2.libSearch || '').toLowerCase().trim();
+    return base.filter(function (g) {
+      if (V2.libFilter === 'win' && !(g.vsBot && g.result === '1-0')) return false;
+      if (V2.libFilter === 'loss' && !(g.vsBot && g.result === '0-1')) return false;
+      if (V2.libFilter === 'draw' && g.result !== '1/2') return false;
+      if (V2.libFilter === 'unfinished' && g.result !== '?') return false;
+      if (q) {
+        const hay = (g.opening + ' ' + v2LibOutcome(g) + ' ' + shortDate(g.ts) + ' ' + g.result).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function v2LibListHtml() {
+    const list = v2LibMatches();
+    if (!list.length) return '<div class="v2-empty">Aucune partie dans ce filtre.</div>';
+    return list.map(function (g) {
+      const acc = g.vsBot ? g.accuracyW : g.accuracyW;
+      return '<div class="v2-librow">' +
+        '<div class="v2-date">' + shortDate(g.ts) + '</div>' +
+        '<div class="v2-main"><b class="' + v2LibClass(g) + '">' + esc(v2LibOutcome(g)) + '</b>' +
+          '<span>' + esc(g.opening || 'Ouverture libre') + ' · ' + (acc == null ? 'précision —' : 'précision ' + acc + ' %') +
+          (g.vsBot ? ' · contre le bot' : ' · 1 contre 1') + '</span></div>' +
+        '<div class="v2-actions">' +
+          '<button type="button" class="ghost-btn" data-act="lib:load:' + esc(g.id) + '">Revoir</button>' +
+          '<button type="button" class="ghost-btn" data-act="lib:copy:' + esc(g.id) + '">PGN</button>' +
+          '<button type="button" class="ghost-btn v2-danger" data-act="lib:del:' + esc(g.id) + '">Suppr</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  function v2LibraryHtml() {
+    return '' +
+      '<div class="v2-tools">' +
+        '<select id="v2LibFilter" aria-label="Filtrer les parties">' +
+          ['all', 'win', 'loss', 'draw', 'unfinished'].map(function (k) {
+            const label = { all: 'Toutes', win: 'Victoires (bot)', loss: 'Défaites (bot)', draw: 'Nulles', unfinished: 'Inachevées' }[k];
+            return '<option value="' + k + '"' + (V2.libFilter === k ? ' selected' : '') + '>' + label + '</option>';
+          }).join('') +
+        '</select>' +
+        '<input id="v2LibSearch" placeholder="Ouverture, date…" value="' + esc(V2.libSearch) + '">' +
+        '<button type="button" class="ghost-btn" data-act="lib:save">Enregistrer la partie actuelle</button>' +
+        '<button type="button" class="ghost-btn" data-act="lib:export">Exporter tout (PGN)</button>' +
+      '</div>' +
+      '<div class="v2-library" id="v2LibList">' + v2LibListHtml() + '</div>' +
+      '<p class="v2-note" style="margin-top:10px">Chaque partie terminée est archivée automatiquement (120 maximum). « Revoir » recharge la partie dans l\'analyseur principal.</p>';
+  }
+
+  function v2SettingsHtml() {
+    const list = (V2.profiles && V2.profiles.list) || [];
+    const rows = list.map(function (p) {
+      const on = p.id === V2.active;
+      return '<div class="v2-prow' + (on ? ' on' : '') + '">' +
+        '<b>' + esc(p.name) + '</b>' +
+        (on ? '<span class="tag">actif</span>' : '<button type="button" class="ghost-btn" data-act="profile:switch:' + esc(p.id) + '">Ouvrir</button>') +
+        '<div class="v2-actions">' +
+          '<button type="button" class="ghost-btn" data-act="profile:rename:' + esc(p.id) + '">Renommer</button>' +
+          (list.length > 1 ? '<button type="button" class="ghost-btn v2-danger" data-act="profile:delete:' + esc(p.id) + '">Suppr</button>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    return '' +
+      '<div class="v2-side" style="margin-bottom:14px"><h3>Profils</h3>' +
+        '<p class="v2-note">Chaque profil a sa mémoire, sa bibliothèque, sa progression et sa séance. Les réglages d\'échiquier restent communs.</p>' +
+        '<div class="v2-profiles">' + rows + '</div>' +
+        '<div class="v2-actions"><button type="button" class="ghost-btn" data-act="profile:new">+ Nouveau profil</button></div>' +
+      '</div>' +
+      '<div class="v2-side" style="margin-bottom:14px"><h3>Confort</h3>' +
+        '<div class="v2-settings-list">' +
+          '<label class="v2-set"><div><b>Horloge</b><span>Cadence et incrément pour jouer en conditions réelles.</span></div>' +
+            '<select id="v2Clock">' + ['off', '3+2', '5+0', '10+5', '15+10', '30+0'].map(function (k) {
+              const label = { off: 'Sans', '3+2': '3 + 2', '5+0': '5 min', '10+5': '10 + 5', '15+10': '15 + 10', '30+0': '30 min' }[k];
+              return '<option value="' + k + '"' + (V2.clock.preset === k ? ' selected' : '') + '>' + label + '</option>';
+            }).join('') + '</select></label>' +
+          '<label class="v2-set"><div><b>Mode examen</b><span>Masque évaluation, suggestion, flèches et théorie jusqu\'à la fin de la partie.</span></div><input type="checkbox" id="v2Exam"' + (V2.exam ? ' checked' : '') + '></label>' +
+          '<label class="v2-set"><div><b>Devine le coup</b><span>Cache la suggestion avant chaque coup puis note ton choix.</span></div><input type="checkbox" id="v2Guess"' + (V2.guessOn ? ' checked' : '') + '></label>' +
+          '<label class="v2-set"><div><b>Coach vocal</b><span>Lit le coup conseillé et les verdicts en français.</span></div><input type="checkbox" id="v2Voice"' + (V2.voice ? ' checked' : '') + '></label>' +
+          '<label class="v2-set"><div><b>Contraste élevé</b><span>Renforce les bordures et le texte pour les écrans sombres.</span></div><input type="checkbox" id="v2Contrast"' + (V2.contrast ? ' checked' : '') + '></label>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v2-side" style="margin-bottom:14px"><h3>Données du profil</h3>' +
+        '<p class="v2-note">Tout est stocké dans ce navigateur. Aucune donnée ne part sur Internet.</p>' +
+        '<div class="v2-actions">' +
+          '<button type="button" class="ghost-btn" data-act="export:progress">Exporter la fiche</button>' +
+          '<button type="button" class="ghost-btn v2-danger" data-act="progress:reset">Réinitialiser la progression</button>' +
+          '<button type="button" class="ghost-btn v2-danger" data-act="lib:clear">Vider la bibliothèque</button>' +
+        '</div>' +
+      '</div>' +
+      '<p class="v2-note">Coach Échecs v2.0 · Stockfish 10 WASM embarqué · mode entraînement 100 % local. L\'assistance en direct pendant une partie en ligne contre un humain reste interdite.</p>';
+  }
+
+  /* ============================================================
+     Exercices : erreurs, puzzles, finales
+     ============================================================ */
+  function v2MistakeList() {
+    const out = [];
+    const seen = {};
+    const games = (state.memory.games || []).slice().reverse();
+    for (let gi = 0; gi < games.length; gi++) {
+      const game = games[gi];
+      if (!game || !game.moves || !game.moves.length) continue;
+      let g;
+      try {
+        g = new Chess();
+        if (game.startFen) g.load(game.startFen);
+      } catch (e) { continue; }
+      for (let i = 0; i < game.moves.length; i++) {
+        const fen = g.fen();
+        let mv = null;
+        try { mv = g.move(game.moves[i]); } catch (e) { mv = null; }
+        if (!mv) break;
+        const q = game.quals && game.quals[i + 1];
+        const botMove = game.vsBot && (i + 1) % 2 === 0;
+        if (!botMove && (q === 'inacc' || q === 'mist' || q === 'blunder') && !seen[fen]) {
+          seen[fen] = 1;
+          out.push({
+            fen: fen,
+            badSan: mv.san,
+            quality: q,
+            gameId: game.id,
+            ts: game.ts,
+            ply: i + 1,
+            opening: v2DetectOpening(game.moves)
+          });
+          if (out.length >= 24) return out;
+        }
+      }
+    }
+    return out;
+  }
+  function v2MistakeListHtml() {
+    const list = v2MistakeList();
+    V2.mistakes = list;
+    const rows = list.map(function (it, i) {
+      const q = QUALITY[it.quality] || QUALITY.mist;
+      return '<div class="v2-librow">' +
+        '<div class="v2-date">' + shortDate(it.ts) + '</div>' +
+        '<div class="v2-main"><b>' + esc(it.opening) + ' · <span class="qm qm-' + it.quality + '">' + q.label + '</span></b>' +
+          '<span>Ton coup : ' + esc(it.badSan) + ' · position après ' + Math.ceil(it.ply / 2) + ' coup(s)</span></div>' +
+        '<div class="v2-actions"><button type="button" class="ghost-btn" data-act="drill:m:' + i + '">Rejouer</button></div>' +
+      '</div>';
+    }).join('');
+    const puzzles = V2.puzzles.map(function (p, i) {
+      return '<div class="v2-scenario"><span class="v2-tag">Puzzle</span><h4>' + esc(p.name) + '</h4>' +
+        '<p>' + esc(p.hint) + '</p>' +
+        '<button type="button" class="ghost-btn" data-act="drill:p:' + i + '">Commencer</button></div>';
+    }).join('');
+    return '' +
+      '<div class="v2-side" style="margin-bottom:14px"><h3>Rejouer mes erreurs</h3>' +
+        '<p class="v2-note">Chaque position vient d\'une de tes parties : c\'est le moment où tu as quitté le meilleur coup. Le coach te laisse chercher, puis compare avec le moteur et explique le motif.</p>' +
+        '<p class="v2-note">' + (list.length ? list.length + ' position(s) disponible(s).' : 'Pas encore assez de parties analysées : utilise la boîte à puzzles ci-dessous.') + '</p>' +
+      '</div>' +
+      (rows ? '<div class="v2-library">' + rows + '</div>' : '<div class="v2-empty">Aucune erreur mémorisée pour le moment. Joue une partie puis clique sur « Analyser toute la partie » pour remplir cette liste.</div>') +
+      '<h3 style="margin:18px 0 8px;font-size:14px;color:#e4eefc">Boîte à puzzles</h3>' +
+      '<div class="v2-scenarios">' + puzzles + '</div>';
+  }
+  function v2EndingsHtml() {
+    const cards = V2.endgames.map(function (e, i) {
+      return '<div class="v2-scenario"><span class="v2-tag">' + (e.goal === 'promote' ? 'Promotion' : 'Mat') + '</span>' +
+        '<h4>' + esc(e.name) + '</h4><p>' + esc(e.hint) + '</p>' +
+        '<button type="button" class="ghost-btn" data-act="drill:e:' + i + '">Jouer la finale</button></div>';
+    }).join('');
+    return '' +
+      '<div class="v2-side" style="margin-bottom:14px"><h3>Finales guidées</h3>' +
+        '<p class="v2-note">Tu joues les Blancs contre le moteur. Le but est de mater ou de promouvoir sans pat. Chaque réussite compte dans ta progression.</p>' +
+      '</div>' +
+      '<div class="v2-scenarios">' + cards + '</div>';
+  }
+  function v2EnsureEngine() {
+    if (!engine || !engine.ready) { toast('Le moteur démarre encore… réessaie dans un instant.'); return false; }
+    return true;
+  }
+  function v2StartMistake(i) {
+    const list = V2.mistakes || v2MistakeList();
+    V2.mistakes = list;
+    const item = list[i];
+    if (!item) { toast('Cette erreur n\'est plus disponible.'); return; }
+    if (!v2EnsureEngine()) return;
+    V2.tab = 'mistakes';
+    V2.drill = {
+      kind: 'mistake', index: i, title: 'Rejouer une erreur', fen: item.fen, baseFen: item.fen,
+      moves: [], sel: null, last: null, userSide: new Chess(item.fen).turn(),
+      item: item, loading: true, done: false, ok: null, thinking: false,
+      bestUci: null, bestSan: null, bestLine: [], bestScore: null
+    };
+    v2StopMain();
+    v2Open('mistakes');
+    const d = V2.drill;
+    const token = ++V2.token;
+    engine.analyze(item.fen, { depth: 14, multiPV: 2 }).then(function (res) {
+      if (token !== V2.token || V2.drill !== d) return;
+      d.loading = false;
+      if (!res || !res.lines || !res.lines.length) { d.error = 'Analyse indisponible : réessaie.'; v2PaintDrillSide(); return; }
+      const line = res.lines[0];
+      d.bestUci = line.pv[0];
+      try { d.bestSan = pvToSan(item.fen, line.pv)[0] || null; } catch (e) {}
+      try { d.bestLine = pvToSan(item.fen, line.pv).slice(0, 6); } catch (e) {}
+      d.bestScore = whiteScore(line, item.fen);
+      v2PaintDrillSide();
+      speak('Position chargée. À toi de trouver le meilleur coup.');
+    }).catch(function () {
+      if (token === V2.token && V2.drill === d) { d.loading = false; d.error = 'Analyse indisponible.'; v2PaintDrillSide(); }
+    });
+  }
+  function v2StartPuzzle(i) {
+    const p = V2.puzzles[i];
+    if (!p) return;
+    V2.tab = 'mistakes';
+    V2.drill = {
+      kind: 'puzzle', index: i, title: p.name, fen: p.fen, baseFen: p.fen,
+      moves: [], sel: null, last: null, userSide: new Chess(p.fen).turn(),
+      item: { fen: p.fen, badSan: null, quality: null, opening: 'Boîte à puzzles', ts: Date.now() },
+      loading: !!engine.ready, done: false, ok: null, thinking: false,
+      bestUci: null, bestSan: null, bestLine: p.solution.slice(), bestScore: null,
+      solution: p.solution, hint: p.hint
+    };
+    v2StopMain();
+    v2Open('mistakes');
+    if (!engine.ready) return;
+    const d = V2.drill;
+    const token = ++V2.token;
+    engine.analyze(p.fen, { depth: 14, multiPV: 2 }).then(function (res) {
+      if (token !== V2.token || V2.drill !== d) return;
+      d.loading = false;
+      if (res && res.lines && res.lines.length) {
+        const line = res.lines[0];
+        d.bestUci = line.pv[0];
+        try { d.bestSan = pvToSan(p.fen, line.pv)[0] || d.bestSan; } catch (e) {}
+        try { d.bestLine = pvToSan(p.fen, line.pv).slice(0, 6); } catch (e) {}
+        d.bestScore = whiteScore(line, p.fen);
+      }
+      v2PaintDrillSide();
+    }).catch(function () {
+      if (token === V2.token && V2.drill === d) { d.loading = false; v2PaintDrillSide(); }
+    });
+  }
+  function v2StartEnding(i) {
+    const e = V2.endgames[i];
+    if (!e) return;
+    V2.tab = 'endings';
+    V2.drill = {
+      kind: 'ending', index: i, title: e.name, fen: e.fen, baseFen: e.fen,
+      moves: [], sel: null, last: null, userSide: 'w', goal: e.goal, hint: e.hint,
+      loading: false, done: false, ok: null, thinking: false, showHint: false,
+      item: { opening: 'Finale guidée', ts: Date.now() }
+    };
+    v2StopMain();
+    v2Open('endings');
+    speak(e.name + '. ' + e.hint);
+  }
+  function v2DrillGame() {
+    const d = V2.drill;
+    const g = new Chess();
+    try { g.load(d.fen); } catch (e) {}
+    for (let i = 0; i < d.moves.length; i++) {
+      try { if (!g.move(d.moves[i])) break; } catch (e) { break; }
+    }
+    return g;
+  }
+  function v2DrillHtml() {
+    const d = V2.drill;
+    const side = v2DrillSideHtml();
+    return '<div class="v2-drill">' +
+      '<div class="v2-board-col">' +
+        '<div class="v2-board" id="v2DrillBoard"></div>' +
+        '<div class="v2-board-foot" id="v2DrillFoot"></div>' +
+      '</div>' +
+      '<div class="v2-side" id="v2DrillSide">' + side + '</div>' +
+    '</div>';
+  }
+  function v2PaintDrillBoard() {
+    const d = V2.drill;
+    const el = $('#v2DrillBoard');
+    if (!d || !el) return;
+    const g = v2DrillGame();
+    let last = null;
+    try { const h = g.history({ verbose: true }); last = h[h.length - 1] || null; } catch (e) {}
+    const checkSq = g.in_check() ? findKingSq(g, g.turn()) : null;
+    const sel = d.sel;
+    let targets = [];
+    if (sel) { try { targets = g.moves({ square: sel, verbose: true }); } catch (e) {} }
+    const orient = d.userSide === 'b' ? 'b' : 'w';
+    let html = '';
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const rr = orient === 'w' ? r : 7 - r;
+        const cc = orient === 'w' ? c : 7 - c;
+        const sq = FILES[cc] + (8 - rr);
+        const p = g.get(sq);
+        let cls = 'v2-sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+        if (last && (last.from === sq || last.to === sq)) cls += ' lastmove';
+        if (sel === sq) cls += ' selected';
+        if (checkSq === sq) cls += ' check';
+        html += '<div class="' + cls + '" data-sq="' + sq + '">';
+        if (p) {
+          html += '<svg class="v2-pimg" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-' + p.color + p.type +
+            '" xlink:href="#pc-' + p.color + p.type + '"></use></svg>';
+        }
+        const t = targets.find(function (m) { return m.to === sq; });
+        if (t) html += '<span class="' + (t.captured || t.flags.indexOf('e') >= 0 ? 'v2-ring' : 'v2-dot') + '"></span>';
+        html += '</div>';
+      }
+    }
+    el.innerHTML = html;
+    const foot = $('#v2DrillFoot');
+    if (foot) {
+      foot.innerHTML = '<span>Trait aux ' + (g.turn() === 'w' ? 'Blancs' : 'Noirs') + '</span><span>' +
+        Math.ceil(d.moves.length / 2) + ' coup(s) joué(s)</span>';
+    }
+  }
+  function v2DrillSideHtml() {
+    const d = V2.drill;
+    if (!d) return '';
+    if (d.kind === 'ending') {
+      let html = '<span class="v2-kicker">Finale guidée</span><h3>' + esc(d.title) + '</h3>' +
+        '<p>' + esc(d.hint) + '</p>' +
+        '<p class="v2-muted">Objectif : ' + (d.goal === 'promote' ? 'promouvoir le pion' : 'mater le roi noir') + '.</p>';
+      if (d.showHint) html += '<div class="v2-badmove">Indice : ' + esc(d.hint) + '</div>';
+      if (d.thinking) html += '<div class="v2-load"><span class="v2-spin"></span>Le moteur défend…</div>';
+      if (d.done) {
+        html += '<div class="v2-verdictbig' + (d.ok ? '' : ' bad') + '">' + esc(d.msg || (d.ok ? 'Réussi !' : 'Raté.')) + '</div>';
+        if (d.ok) html += '<p class="v2-note">Finale validée : elle compte dans ta progression.</p>';
+      } else {
+        html += '<p class="v2-note">Clique une pièce puis sa case d\'arrivée. La promotion se fait automatiquement en dame.</p>' +
+          '<div class="v2-actions"><button type="button" class="ghost-btn" data-act="drill:hint">Indice</button>' +
+          '<button type="button" class="ghost-btn" data-act="drill:retry">Recommencer</button>' +
+          '<button type="button" class="ghost-btn" data-act="drill:next">Autre finale</button>' +
+          '<button type="button" class="ghost-btn" data-act="drill:back">Liste</button></div>';
+      }
+      if (d.done) {
+        html += '<div class="v2-actions"><button type="button" class="primary" data-act="session:continue">Continuer la séance</button>' +
+          '<button type="button" class="ghost-btn" data-act="drill:retry">Rejouer</button>' +
+          '<button type="button" class="ghost-btn" data-act="drill:next">Autre finale</button></div>';
+      }
+      return html;
+    }
+    const item = d.item || {};
+    const isPuzzle = d.kind === 'puzzle';
+    let html = '<span class="v2-kicker">' + (isPuzzle ? 'Puzzle' : 'Rejouer une erreur') + '</span>' +
+      '<h3>' + esc(isPuzzle ? d.title : (item.opening || 'Position de ta partie')) + '</h3>';
+    if (!isPuzzle) {
+      html += '<p class="v2-muted">' + shortDate(item.ts) + ' · ton coup joué à l\'époque : <b>' + esc(item.badSan || '—') + '</b> ' +
+        (item.quality && QUALITY[item.quality] ? '<span class="qm qm-' + item.quality + '">' + QUALITY[item.quality].label + '</span>' : '') + '</p>';
+    }
+    if (d.loading) {
+      html += '<div class="v2-load"><span class="v2-spin"></span>Le coach analyse la position…</div>';
+    } else if (d.error) {
+      html += '<div class="v2-verdictbig bad">' + esc(d.error) + '</div>' +
+        '<div class="v2-actions"><button type="button" class="ghost-btn" data-act="drill:retry">Réessayer</button>' +
+        '<button type="button" class="ghost-btn" data-act="drill:back">Liste</button></div>';
+    } else if (!d.done) {
+      html += '<p>À toi de jouer : trouve le meilleur coup de la position.</p>';
+      if (d.showHint) {
+        let hint = 'Le coup du coach est ' + (d.bestSan ? '<b>' + esc(d.bestSan) + '</b>' : 'en cours de calcul') + '.';
+        if (!isPuzzle && d.bestSan) {
+          const g = new Chess(d.fen);
+          const u = d.bestUci;
+          const p = u ? g.get(u.slice(0, 2)) : null;
+          if (p) hint = 'Indice : bouge le ' + pieceFr(p.type) + ' ' + (p.color === 'w' ? 'blanc' : 'noir') + '.';
+        }
+        html += '<div class="v2-badmove">' + hint + '</div>';
+      }
+      html += '<div class="v2-actions"><button type="button" class="ghost-btn" data-act="drill:hint">Indice</button>' +
+        '<button type="button" class="ghost-btn" data-act="drill:reveal">Voir le coup</button>' +
+        '<button type="button" class="ghost-btn" data-act="drill:next">Autre</button>' +
+        '<button type="button" class="ghost-btn" data-act="drill:back">Liste</button></div>';
+    } else {
+      const q = d.grade && QUALITY[d.grade] ? QUALITY[d.grade].label : '';
+      html += '<div class="v2-verdictbig' + (d.ok ? '' : ' bad') + '">' +
+        (d.ok ? 'Réussi' : (d.revealed ? 'Coup révélé' : 'À revoir')) +
+        (d.loss != null ? ' · écart ' + (d.loss / 100).toFixed(2) + ' pion' + (d.loss >= 100 ? 's' : '') : '') + '</div>';
+      html += '<p>Ton coup : <b>' + esc((d.moves[0] || '—')) + '</b>' +
+        (d.bestSan ? ' · meilleur : <b>' + esc(d.bestSan) + '</b>' : '') +
+        (q ? ' · ' + q : '') + '.</p>';
+      if (d.bestLine && d.bestLine.length) html += '<div class="v2-line">' + esc(d.bestLine.join(' ')) + '</div>';
+      if (!isPuzzle && item.badSan) {
+        try {
+          const bm = motifFor(d.fen, item.badSan, item.quality);
+          if (bm) html += '<div class="v2-badmove">Ton ancien coup <b>' + esc(item.badSan) + '</b> : ' + esc(bm.label) + ' — ' + esc(bm.text) + '</div>';
+        } catch (e) {}
+      }
+      html += '<div class="v2-actions"><button type="button" class="primary" data-act="session:continue">Continuer la séance</button>' +
+        '<button type="button" class="ghost-btn" data-act="drill:retry">Rejouer</button>' +
+        '<button type="button" class="ghost-btn" data-act="drill:next">Autre</button>' +
+        '<button type="button" class="ghost-btn" data-act="drill:back">Liste</button></div>';
+    }
+    return html;
+  }
+  function v2PaintDrillSide() {
+    const el = $('#v2DrillSide');
+    if (el) el.innerHTML = v2DrillSideHtml();
+  }
+  function v2DrillClick(sq) {
+    const d = V2.drill;
+    if (!d || d.done || d.loading || d.thinking) return;
+    const g = v2DrillGame();
+    const p = g.get(sq);
+    if (d.sel) {
+      if (d.sel === sq) { d.sel = null; v2PaintDrillBoard(); return; }
+      const legal = g.moves({ square: d.sel, verbose: true }).filter(function (m) { return m.to === sq; });
+      if (legal.length) {
+        const mv = g.move({ from: d.sel, to: sq, promotion: 'q' });
+        if (!mv) return;
+        d.sel = null;
+        d.moves.push(mv.san);
+        d.last = { from: mv.from, to: mv.to };
+        v2PaintDrillBoard();
+        v2PaintDrillSide();
+        if (d.kind === 'ending') v2EndingAfter(g, mv);
+        else v2MistakeAfter(g, mv);
+        return;
+      }
+      if (p && p.color === g.turn() && g.turn() === d.userSide) { d.sel = sq; v2PaintDrillBoard(); return; }
+      d.sel = null;
+      v2PaintDrillBoard();
+      return;
+    }
+    if (p && p.color === g.turn() && g.turn() === d.userSide) {
+      d.sel = sq;
+      v2PaintDrillBoard();
+    }
+  }
+  function scoreCp(sc) {
+    if (!sc) return null;
+    if (sc.mate != null) return sc.mate > 0 ? 10000 : -10000;
+    return sc.cp;
+  }
+  async function v2MistakeAfter(gAfter, mv) {
+    const d = V2.drill;
+    if (!d) return;
+    d.thinking = true;
+    v2PaintDrillSide();
+    const token = ++V2.token;
+    let loss = null;
+    if (gAfter.in_checkmate()) loss = 0;
+    else if (d.bestScore && engine.ready) {
+      try {
+        const res = await engine.analyze(gAfter.fen(), { depth: 12, multiPV: 1 });
+        if (token !== V2.token || V2.drill !== d) return;
+        if (res && res.lines && res.lines.length) {
+          const after = whiteScore(res.lines[0], gAfter.fen());
+          const b = scoreCp(d.bestScore);
+          const a = scoreCp(after);
+          if (b != null && a != null) loss = Math.max(0, d.userSide === 'w' ? b - a : a - b);
+        }
+      } catch (e) {}
+    }
+    if (token !== V2.token || V2.drill !== d) return;
+    const uci = mv.from + mv.to + (mv.promotion || '');
+    const exact = !!(d.bestUci && uci === d.bestUci);
+    let ok;
+    if (gAfter.in_checkmate()) ok = true;
+    else if (exact) ok = true;
+    else if (loss != null) ok = loss < 90;
+    else if (d.solution) ok = d.solution.indexOf(mv.san) >= 0;
+    else ok = false;
+    if (loss == null && exact) loss = 0;
+    d.loss = loss == null ? null : Math.round(loss);
+    d.exact = exact;
+    d.done = true;
+    d.ok = ok;
+    d.thinking = false;
+    d.grade = exact ? 'best' : (loss == null ? '' : loss < 30 ? 'excellent' : loss < 90 ? 'good' : loss < 200 ? 'inacc' : loss < 400 ? 'mist' : 'blunder');
+    v2Mark('m', ok);
+    v2PaintDrillBoard();
+    v2PaintDrillSide();
+    speak((ok ? 'Bien joué. ' : 'Dommage. ') + (d.bestSan ? 'Le meilleur était ' + d.bestSan + '.' : ''));
+  }
+  async function v2EndingAfter(gAfter, mv) {
+    const d = V2.drill;
+    if (!d) return;
+    if (d.goal === 'promote' && mv.promotion) {
+      v2FinishEnding(true, 'Pion promu ! La finale est convertie.');
+      return;
+    }
+    if (gAfter.game_over()) { v2EndingOver(gAfter); return; }
+    if (d.moves.length >= 70) { v2FinishEnding(false, 'Trop long : la finale a traîné. Réessaie.'); return; }
+    d.thinking = true;
+    v2PaintDrillSide();
+    const token = ++V2.token;
+    let uci = null;
+    if (engine.ready) {
+      try {
+        const res = await engine.analyze(gAfter.fen(), { depth: 8, multiPV: 1, skill: 0 });
+        if (token !== V2.token || V2.drill !== d) return;
+        if (res && res.lines && res.lines.length) uci = res.lines[0].pv[0];
+      } catch (e) {}
+    }
+    if (token !== V2.token || V2.drill !== d) return;
+    const g2 = v2DrillGame();
+    let bm = null;
+    if (uci) {
+      bm = g2.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : 'q' });
+    }
+    if (!bm) {
+      const ms = g2.moves({ verbose: true });
+      if (ms.length) {
+        const r = ms[Math.floor(Math.random() * ms.length)];
+        bm = g2.move({ from: r.from, to: r.to, promotion: r.promotion || 'q' });
+      }
+    }
+    if (bm) { d.moves.push(bm.san); d.last = { from: bm.from, to: bm.to }; }
+    d.thinking = false;
+    if (g2.game_over()) v2EndingOver(g2);
+    v2PaintDrillBoard();
+    v2PaintDrillSide();
+  }
+  function v2EndingOver(g) {
+    const d = V2.drill;
+    if (!d) return;
+    if (g.in_checkmate()) {
+      const winner = g.turn() === 'w' ? 'b' : 'w';
+      if (winner === d.userSide) v2FinishEnding(true, 'Échec et mat ! Finale gagnée.');
+      else v2FinishEnding(false, 'Le moteur t\'a maté. Réessaie.');
+    } else if (g.in_stalemate()) {
+      v2FinishEnding(false, 'Pat ! Le roi noir n\'a plus de coup : c\'est une nulle.');
+    } else {
+      v2FinishEnding(false, 'Partie nulle. Il faut mater, pas seulement gagner du matériel.');
+    }
+  }
+  function v2FinishEnding(ok, msg) {
+    const d = V2.drill;
+    if (!d || d.done) return;
+    d.done = true;
+    d.ok = ok;
+    d.msg = msg;
+    d.thinking = false;
+    v2Mark('e', ok);
+    v2PaintDrillBoard();
+    v2PaintDrillSide();
+    speak(msg);
+  }
+  function v2DrillRetry() {
+    const d = V2.drill;
+    if (!d) return;
+    V2.token++;
+    d.moves = [];
+    d.sel = null;
+    d.last = null;
+    d.done = false;
+    d.ok = null;
+    d.loss = null;
+    d.grade = '';
+    d.revealed = false;
+    d.msg = '';
+    d.thinking = false;
+    if (d.kind !== 'ending') d.showHint = false;
+    v2PaintDrillBoard();
+    v2PaintDrillSide();
+  }
+  function v2DrillReveal() {
+    const d = V2.drill;
+    if (!d || d.done) return;
+    V2.token++;
+    d.done = true;
+    d.ok = false;
+    d.revealed = true;
+    d.thinking = false;
+    v2Mark('m', false);
+    v2PaintDrillSide();
+    speak('Le coup du coach était ' + (d.bestSan || 'un autre coup') + '.');
+  }
+  function v2DrillNext() {
+    const d = V2.drill;
+    if (!d) return;
+    if (d.kind === 'ending') {
+      v2StartEnding((d.index + 1) % V2.endgames.length);
+    } else if (d.kind === 'puzzle') {
+      v2StartPuzzle((d.index + 1) % V2.puzzles.length);
+    } else {
+      const list = V2.mistakes || v2MistakeList();
+      if (!list.length) { V2.drill = null; v2RenderTab(); return; }
+      V2.mistakes = list;
+      v2StartMistake((d.index + 1) % list.length);
+    }
+  }
+  function v2DrillHint() {
+    const d = V2.drill;
+    if (!d) return;
+    d.showHint = true;
+    v2PaintDrillSide();
+  }
+  function v2DrillBack() {
+    V2.token++;
+    V2.drill = null;
+    V2.sel = null;
+    v2RenderTab();
+  }
+
+  /* ============================================================
+     Quiz d'ouvertures (répétition espacée légère)
+     ============================================================ */
+  function v2InitQuiz() {
+    let d = V2.quiz;
+    if (!d || typeof d !== 'object') d = {};
+    if (!d.stats || typeof d.stats !== 'object') d.stats = {};
+    d.v = 1;
+    V2.quiz = d;
+  }
+  function v2SaveQuiz() {
+    v2InitQuiz();
+    writeJson(LS.quiz, V2.quiz);
+  }
+  function quizPool() {
+    const out = [];
+    ['w', 'b'].forEach(function (side) {
+      (OPENINGS[side] || []).forEach(function (op) {
+        if (op && op.lines && op.lines.length) out.push({ side: side, op: op });
+      });
+    });
+    return out;
+  }
+  function quizStat(id) {
+    v2InitQuiz();
+    const st = V2.quiz.stats[id];
+    if (!st || typeof st !== 'object') return { n: 0, ok: 0, box: 0, last: 0 };
+    return {
+      n: st.n || 0,
+      ok: st.ok || 0,
+      box: st.box || 0,
+      last: st.last || 0
+    };
+  }
+  function quizRecord(id, ok) {
+    v2InitQuiz();
+    const st = quizStat(id);
+    st.n++;
+    if (ok) st.ok++;
+    st.box = ok ? Math.min(5, st.box + 1) : 0;
+    st.last = Date.now();
+    V2.quiz.stats[id] = st;
+    v2SaveQuiz();
+  }
+  function quizWeight(entry) {
+    const st = quizStat(entry.op.id);
+    const acc = st.n ? st.ok / st.n : 0;
+    const unseen = st.n === 0 ? 2.2 : 1;
+    const slow = 1 + (5 - st.box) * 0.28;
+    return Math.max(0.15, (1.65 - acc) * slow * unseen);
+  }
+  function quizPickEntry() {
+    const pool = quizPool();
+    if (!pool.length) return null;
+    let total = 0;
+    const weights = pool.map(function (e) {
+      const w = quizWeight(e);
+      total += w;
+      return w;
+    });
+    let r = Math.random() * total;
+    for (let i = 0; i < pool.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+  }
+  function quizOtherNames(exceptId) {
+    const names = [];
+    quizPool().forEach(function (e) {
+      if (e.op.id !== exceptId && names.indexOf(e.op.name) < 0) names.push(e.op.name);
+    });
+    return names;
+  }
+  function quizShuffle(a) {
+    const out = a.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+  function quizSeqHtml(line, upto) {
+    let html = '';
+    const n = Math.max(0, Math.min(upto == null ? line.length : upto, line.length));
+    for (let i = 0; i < n; i += 2) {
+      const no = i / 2 + 1;
+      const w = line[i] || '';
+      const b = line[i + 1] || '';
+      html += '<span class="v2-moveno">' + no + '.</span> ' + esc(w) + ' ' + (b ? esc(b) + ' ' : '');
+    }
+    return html;
+  }
+  function quizBuildQuestion() {
+    let q = quizBuildQuestionOnce();
+    if (!q) return null;
+    if (V2.quizQ && q.key === V2.quizQ.key) {
+      for (let k = 0; k < 4; k++) {
+        const alt = quizBuildQuestionOnce();
+        if (alt && alt.key !== V2.quizQ.key) return alt;
+      }
+    }
+    return q;
+  }
+  function quizBuildQuestionOnce() {
+    const entry = quizPickEntry();
+    if (!entry) return null;
+    const op = entry.op;
+    const line = op.lines[Math.floor(Math.random() * op.lines.length)] || [];
+    if (line.length < 2) return null;
+    let type = Math.random() < 0.58 ? 'next' : (Math.random() < 0.6 ? 'name' : 'idea');
+    if (line.length < 4 && type !== 'name') type = 'name';
+    const q = {
+      id: op.id,
+      side: entry.side,
+      type: type,
+      name: op.name,
+      idea: op.idea,
+      fen: null,
+      prompt: '',
+      detail: '',
+      choices: [],
+      answer: 0,
+      explanation: '',
+      key: ''
+    };
+    if (type === 'next') {
+      const idx = 1 + Math.floor(Math.random() * (line.length - 1));
+      const prefix = line.slice(0, idx);
+      const correct = line[idx];
+      const others = [];
+      quizPool().forEach(function (e) {
+        if (e.op.id === op.id) return;
+        e.op.lines.forEach(function (l) {
+          if (l[idx] && l[idx] !== correct && others.indexOf(l[idx]) < 0) others.push(l[idx]);
+        });
+      });
+      const filler = ['e4', 'd4', 'Nf3', 'c4', 'e5', 'c5', 'Nf6', 'e6', 'd5', 'g6', 'Be7', 'O-O', 'b6', 'Nc6'];
+      while (others.length < 6) {
+        const f = filler[Math.floor(Math.random() * filler.length)];
+        if (f !== correct && others.indexOf(f) < 0) others.push(f);
+      }
+      const choices = quizShuffle([correct].concat(quizShuffle(others).slice(0, 2)));
+      let fen = null;
+      try {
+        const g = new Chess();
+        prefix.forEach(function (san) { g.move(san); });
+        fen = g.fen();
+      } catch (e) { fen = null; }
+      q.fen = fen;
+      q.prompt = 'Quel est le coup théorique suivant ?';
+      q.detail = quizSeqHtml(prefix, prefix.length);
+      q.choices = choices;
+      q.answer = choices.indexOf(correct);
+      q.explanation = 'La théorie de la ' + op.name + ' joue ' + correct + '. ' + (op.idea || '');
+      q.key = 'next|' + op.id + '|' + idx + '|' + line.join('-');
+    } else if (type === 'name') {
+      const n = Math.min(line.length, 6);
+      let fen = null;
+      try {
+        const g = new Chess();
+        line.slice(0, n).forEach(function (san) { g.move(san); });
+        fen = g.fen();
+      } catch (e) { fen = null; }
+      const names = quizShuffle([op.name].concat(quizShuffle(quizOtherNames(op.id)).slice(0, 2)));
+      q.fen = fen;
+      q.prompt = 'Quelle ouverture correspond à cette ligne ?';
+      q.detail = quizSeqHtml(line, n);
+      q.choices = names;
+      q.answer = names.indexOf(op.name);
+      q.explanation = 'Il s\'agit de la ' + op.name + '. ' + (op.idea || '');
+      q.key = 'name|' + op.id + '|' + line.slice(0, n).join('-');
+    } else {
+      const names = quizShuffle([op.idea].concat(quizShuffle(quizPool()
+        .filter(function (e) { return e.op.id !== op.id && e.op.idea; })
+        .map(function (e) { return e.op.idea; }))
+        .slice(0, 2)));
+      q.prompt = 'Quelle idée décrit la ' + op.name + ' ?';
+      q.detail = '';
+      q.fen = null;
+      q.choices = names;
+      q.answer = names.indexOf(op.idea);
+      q.explanation = 'La ' + op.name + ' : ' + op.idea;
+      q.key = 'idea|' + op.id;
+    }
+    if (!q.choices.length || q.answer < 0) return null;
+    return q;
+  }
+  function v2QuizHtml() {
+    v2InitQuiz();
+    if (!V2.quizQ) V2.quizQ = quizBuildQuestion();
+    if (!V2.quizQ) return '<div class="v2-empty">Les ouvertures intégrées ne sont pas disponibles.</div>';
+    const q = V2.quizQ;
+    const st = quizStat(q.id);
+    const answered = !!V2.quizAnswered;
+    const pool = quizPool();
+    let correct = 0, total = 0;
+    pool.forEach(function (e) {
+      const s = quizStat(e.op.id);
+      total += s.n;
+      correct += s.ok;
+    });
+    const pct = total ? Math.round((correct / total) * 100) : null;
+    const board = q.fen ? '<div class="v2-quizboard">' + miniBoard(q.fen) + '</div>' : '';
+    const choices = q.choices.map(function (c, i) {
+      let cls = 'v2-choice';
+      if (answered) {
+        if (i === q.answer) cls += ' good';
+        else if (i === V2.quizAnsweredPick) cls += ' bad';
+      }
+      return '<button type="button" class="' + cls + '" data-quiz="' + i + '"' + (answered ? ' disabled' : '') + '>' +
+        '<span class="k">' + String.fromCharCode(65 + i) + '</span><span>' + esc(c) + '</span></button>';
+    }).join('');
+    let feedback = '';
+    if (answered) {
+      const ok = V2.quizAnsweredPick === q.answer;
+      feedback = '<div class="v2-verdictbig' + (ok ? '' : ' bad') + '">' + (ok ? 'Bonne réponse !' : 'Réponse incorrecte.') + '</div>' +
+        '<p class="v2-note">' + esc(q.explanation) + '</p>' +
+        '<button type="button" class="primary" data-act="quiz:next">Question suivante</button>';
+    } else {
+      feedback = '<p class="v2-note">Touche 1, 2 ou 3 pour répondre au clavier.</p>';
+    }
+    const sideLabel = q.side === 'w' ? 'théorie Blancs' : 'théorie Noirs';
+    return '' +
+      '<div class="v2-tools">' +
+        '<span class="tag">' + esc(sideLabel) + '</span>' +
+        '<span class="tag">' + st.n + ' vue' + (st.n > 1 ? 's' : '') + ' · ' + (st.n ? Math.round((st.ok / st.n) * 100) : 0) + ' %</span>' +
+        '<span class="tag">' + (pct == null ? 'nouveau' : 'global ' + pct + ' %') + '</span>' +
+      '</div>' +
+      '<div class="v2-quiz">' +
+        '<div>' + board +
+          (q.detail ? '<div class="v2-line" style="margin-top:10px">' + q.detail + '</div>' : '') +
+        '</div>' +
+        '<div class="v2-side">' +
+          '<span class="v2-kicker">Quiz d\'ouvertures</span>' +
+          '<h3>' + esc(q.prompt) + '</h3>' +
+          '<div class="v2-choices">' + choices + '</div>' +
+          feedback +
+        '</div>' +
+      '</div>';
+  }
+  function v2QuizAnswer(i) {
+    const q = V2.quizQ;
+    if (!q || V2.quizAnswered) return;
+    if (i < 0 || i >= q.choices.length) return;
+    V2.quizAnswered = true;
+    V2.quizAnsweredPick = i;
+    const ok = i === q.answer;
+    quizRecord(q.id, ok);
+    v2Mark('q', ok);
+    v2RenderTab();
+    speak(ok ? 'Bonne réponse. ' + q.explanation : 'Non. ' + q.explanation);
+  }
+  function v2QuizNext() {
+    V2.quizQ = quizBuildQuestion();
+    V2.quizAnswered = false;
+    V2.quizAnsweredPick = -1;
+    v2RenderTab();
+  }
+
+  /* ============================================================
+     Export de la fiche de progression
+     ============================================================ */
+  function v2ExportProgress() {
+    const p = state.profile || {};
+    const t = (V2.prog && V2.prog.totals) || {};
+    const day = v2Day();
+    const lines = [];
+    const now = new Date();
+    lines.push('COACH ÉCHECS — FICHE DE PROGRESSION');
+    lines.push('Profil : ' + activeProfile().name);
+    lines.push('Date : ' + now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR'));
+    lines.push('');
+    lines.push('RÉSUMÉ');
+    lines.push('- Parties mémorisées : ' + (p.totalGames || 0));
+    lines.push('- Précision moyenne : ' + (p.accuracy == null ? '—' : p.accuracy + ' %'));
+    lines.push('- Taux de gaffes : ' + (p.blunderRate == null ? '—' : Math.round(p.blunderRate * 100) + ' %'));
+    lines.push('- Jours d\'affilée : ' + v2Streak());
+    lines.push('- Parties archivées : ' + (V2.lib || []).length);
+    if (p.weakPhase && typeof PHASE_LABEL !== 'undefined') {
+      lines.push('- Phase la plus fragile : ' + PHASE_LABEL[p.weakPhase]);
+    }
+    lines.push('');
+    lines.push('SÉANCE DU JOUR');
+    lines.push('- Erreurs rejouées : ' + Math.min(day.m || 0, 2) + ' / 2');
+    lines.push('- Quiz : ' + Math.min(day.q || 0, 1) + ' / 1');
+    lines.push('- Finale : ' + Math.min(day.e || 0, 1) + ' / 1');
+    lines.push('');
+    lines.push('ENTRAÎNEMENT CUMULÉ');
+    lines.push('- Erreurs rejouées : ' + (t.m || 0) + ' (réussies ' + (t.mOk || 0) + ')');
+    lines.push('- Quiz : ' + (t.q || 0) + ' (réussis ' + (t.qOk || 0) + ')');
+    lines.push('- Finales : ' + (t.e || 0) + ' (réussies ' + (t.eOk || 0) + ')');
+    lines.push('- Coups devinés : ' + (t.g || 0) + ' (réussis ' + (t.gOk || 0) + ', exacts ' + (t.gExact || 0) + ')');
+    lines.push('');
+    const ops = (p.openings || []).slice(0, 8);
+    if (ops.length) {
+      lines.push('OUVERTURES');
+      ops.forEach(function (o) {
+        lines.push('- ' + o.key + ' : ' + o.n + ' partie(s), ' + o.score + ' %');
+      });
+      lines.push('');
+    }
+    if (p.risky) {
+      lines.push('POINT À SURVEILLER');
+      lines.push('- Le coup ' + p.risky.san + ' a été mal noté ' + p.risky.bad + ' fois sur ' + p.risky.n + '.');
+      lines.push('');
+    }
+    const recent = (V2.lib || []).slice(-10).reverse();
+    if (recent.length) {
+      lines.push('DERNIÈRES PARTIES');
+      recent.forEach(function (g) {
+        lines.push('- ' + shortDate(g.ts) + ' · ' + v2LibOutcome(g) + ' · ' + (g.opening || '—') +
+          ' · ' + (g.moves || []).length + ' demi-coups');
+      });
+      lines.push('');
+    }
+    const done = v2SessionState();
+    lines.push(done.done ? 'Séance du jour terminée. Bravo.' : 'Séance du jour en cours : continue sur Coach Échecs.');
+    lines.push('');
+    lines.push('Tout est calculé et stocké sur cet ordinateur. Aucune donnée ne part sur Internet.');
+    const name = 'coach-echecs-fiche-' + (activeProfile().name || 'profil').replace(/[^a-z0-9_-]+/gi, '-') + '-' + dayKey() + '.txt';
+    downloadFile(name, lines.join('\r\n'));
+    toast('Fiche de progression exportée.');
+  }
+
+  /* ============================================================
+     Actions du hub
+     ============================================================ */
+  function v2StartFirstMistake() {
+    const list = v2MistakeList();
+    V2.mistakes = list;
+    if (list.length) {
+      const day = v2Day();
+      v2StartMistake((day.m || 0) % list.length);
+    } else {
+      v2StartPuzzle(Math.floor(Math.random() * V2.puzzles.length));
+    }
+  }
+  function v2SessionNext() {
+    const s = v2SessionState();
+    if (s.m < 2) { v2StartFirstMistake(); return; }
+    if (s.q < 1) { v2OpenQuiz(); return; }
+    if (s.e < 1) { V2.drill = null; V2.token++; V2.tab = 'endings'; v2RenderTab(); return; }
+    V2.drill = null;
+    V2.token++;
+    V2.tab = 'today';
+    v2RenderTab();
+    toast('Séance du jour terminée ✔');
+  }
+  function v2OpenQuiz() {
+    V2.drill = null;
+    V2.token++;
+    V2.tab = 'openings';
+    V2.quizQ = null;
+    V2.quizAnswered = false;
+    V2.quizAnsweredPick = -1;
+    v2RenderTab();
+  }
+  function v2FindLib(id) {
+    return (V2.lib || []).find(function (g) { return g.id === id; });
+  }
+  function v2LibPgnOf(g) {
+    if (!g) return '';
+    try { return v2PgnFor(g); } catch (e) { return g.pgn || ''; }
+  }
+  function v2CopyText(text) {
+    if (!text) return;
+    const done = function () { toast('PGN copié dans le presse-papiers.'); };
+    const fail = function () { toast('Copie impossible : sélectionne le PGN dans la bibliothèque.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          done();
+        } catch (e) { fail(); }
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        done();
+      } catch (e) { fail(); }
+    }
+  }
+  function v2LoadLibraryGame(id) {
+    const g = v2FindLib(id);
+    if (!g) { toast('Partie introuvable.'); return; }
+    const pgn = v2LibPgnOf(g);
+    if (!pgn) { toast('PGN indisponible pour cette partie.'); return; }
+    v2Close();
+    if (loadPgn(pgn)) toast('Partie de la bibliothèque chargée.');
+  }
+  function v2Action(act) {
+    if (!act) return;
+    if (act === 'session:start') { v2StartFirstMistake(); return; }
+    if (act === 'session:continue') { v2SessionNext(); return; }
+    if (act === 'session:mistakes') { v2StartFirstMistake(); return; }
+    if (act === 'session:quiz') { v2OpenQuiz(); return; }
+    if (act === 'session:endings') { V2.drill = null; V2.token++; V2.tab = 'endings'; v2RenderTab(); return; }
+    if (act === 'mode:exam') { v2SetExam(!V2.exam); v2RenderTab(); return; }
+    if (act === 'mode:guess') { v2SetGuess(!V2.guessOn); v2RenderTab(); return; }
+    if (act === 'export:progress') { v2ExportProgress(); return; }
+    if (act === 'quiz:next') { v2QuizNext(); return; }
+    if (act === 'progress:reset') {
+      if (!window.confirm('Réinitialiser la progression et les statistiques du quiz de ce profil ? Les parties mémorisées sont conservées.')) return;
+      V2.prog = { v: 1, days: {}, totals: {} };
+      v2InitProgress();
+      v2SaveProgress();
+      V2.quiz = { stats: {} };
+      v2InitQuiz();
+      v2SaveQuiz();
+      v2RenderTab();
+      toast('Progression réinitialisée.');
+      return;
+    }
+    if (act === 'lib:save') {
+      if (!state.moves.length) { toast('Aucune partie en cours à enregistrer.'); return; }
+      const e = v2ArchiveCurrent(true);
+      if (e) {
+        v2RenderTab();
+        toast('Partie enregistrée dans la bibliothèque.');
+      }
+      return;
+    }
+    if (act === 'lib:export') {
+      const list = (V2.lib || []).slice().sort(function (a, b) { return a.ts - b.ts; });
+      if (!list.length) { toast('La bibliothèque est vide.'); return; }
+      const pgn = list.map(function (g) { return v2LibPgnOf(g); }).join('\r\n\r\n');
+      downloadFile('coach-echecs-parties-' + dayKey() + '.pgn', pgn, 'application/x-chess-pgn;charset=utf-8');
+      toast(list.length + ' partie(s) exportée(s).');
+      return;
+    }
+    if (act === 'lib:clear') {
+      if (!(V2.lib || []).length) { toast('La bibliothèque est déjà vide.'); return; }
+      if (!window.confirm('Vider la bibliothèque de ce profil ? Les parties mémorisées pour l\'apprentissage restent intactes.')) return;
+      V2.lib = [];
+      v2SaveLib();
+      V2.archived = {};
+      v2RenderTab();
+      toast('Bibliothèque vidée.');
+      return;
+    }
+    if (act.indexOf('lib:load:') === 0) { v2LoadLibraryGame(act.slice(9)); return; }
+    if (act.indexOf('lib:copy:') === 0) { v2CopyText(v2LibPgnOf(v2FindLib(act.slice(9)))); return; }
+    if (act.indexOf('lib:del:') === 0) {
+      const id = act.slice(8);
+      const g = v2FindLib(id);
+      if (!g) return;
+      if (!window.confirm('Supprimer cette partie de la bibliothèque ?')) return;
+      V2.lib = (V2.lib || []).filter(function (x) { return x.id !== id; });
+      v2SaveLib();
+      v2RenderTab();
+      toast('Partie supprimée.');
+      return;
+    }
+    if (act.indexOf('profile:switch:') === 0) { switchProfile(act.slice(15)); return; }
+    if (act === 'profile:new') {
+      const name = window.prompt('Nom du nouveau profil (18 caractères max) :', '');
+      if (name == null) return;
+      addProfile(name);
+      return;
+    }
+    if (act.indexOf('profile:rename:') === 0) {
+      const id = act.slice(15);
+      const p = profileById(id);
+      const name = window.prompt('Nouveau nom du profil :', p.name);
+      if (name == null) return;
+      renameProfile(id, name);
+      return;
+    }
+    if (act.indexOf('profile:delete:') === 0) { deleteProfile(act.slice(15)); return; }
+    if (act.indexOf('drill:m:') === 0) { v2StartMistake(+act.slice(8)); return; }
+    if (act.indexOf('drill:p:') === 0) { v2StartPuzzle(+act.slice(8)); return; }
+    if (act.indexOf('drill:e:') === 0) { v2StartEnding(+act.slice(8)); return; }
+    if (act === 'drill:hint') { v2DrillHint(); return; }
+    if (act === 'drill:reveal') { v2DrillReveal(); return; }
+    if (act === 'drill:retry') { v2DrillRetry(); return; }
+    if (act === 'drill:next') { v2DrillNext(); return; }
+    if (act === 'drill:back') { v2DrillBack(); return; }
+    if (act.indexOf('tab:') === 0) {
+      const tab = act.slice(4);
+      if (!V2_TITLES[tab]) return;
+      V2.drill = null;
+      V2.token++;
+      V2.tab = tab;
+      if (tab === 'openings' && !V2.quizQ) { V2.quizAnswered = false; V2.quizAnsweredPick = -1; }
+      v2RenderTab();
+      return;
+    }
+  }
+
+  /* ============================================================
+     Branchements dans l'application existante
+     ============================================================ */
+  function v2Wrap(name, after) {
+    const orig = window[name];
+    if (typeof orig !== 'function' || orig.__v2) return;
+    const wrapped = function () {
+      const r = orig.apply(this, arguments);
+      try { after.apply(this, arguments); } catch (e) {}
+      return r;
+    };
+    wrapped.__v2 = true;
+    window[name] = wrapped;
+  }
+  function v2HookRender() {
+    buildMotifIndex();
+    decorateMoves();
+    updateMoveWhy();
+    updateBestMotif();
+    v2ApplyModes();
+    v2ClockUpdate();
+  }
+  function v2HookAnalysis() {
+    updateBestMotif();
+    v2ApplyModes();
+    v2VoiceSuggestion();
+  }
+  function v2HookQuality(ply) {
+    try { v2GuessQuality(ply); } catch (e) {}
+    try { decorateMoves(); } catch (e) {}
+    try { updateMoveWhy(); } catch (e) {}
+  }
+  function v2AfterMoveAdded() {
+    let mover = null;
+    try { mover = positionAt(state.ply - 1).turn(); } catch (e) { mover = null; }
+    let over = false;
+    try { over = positionAt(state.ply).game_over(); } catch (e) {}
+    v2ClockMaybeStart();
+    if (mover && !over) v2ClockAddInc(mover);
+    if (V2.guessOn) {
+      if (over) { V2.guessPending = null; v2ClearGuess(); }
+      else { try { v2GuessHuman(positionAt(state.ply)); } catch (e) {} }
+    }
+    v2ApplyModes();
+    v2ClockUpdate();
+  }
+  function v2HookCommit(from, to, beforePly) {
+    const added = typeof beforePly === 'number' && state.ply === state.moves.length && state.moves.length === beforePly + 1;
+    if (added) v2AfterMoveAdded();
+    else { v2ApplyModes(); v2ClockUpdate(); }
+  }
+  function v2HookBotMove() {
+    v2AfterMoveAdded();
+  }
+  function v2HookNewGame() {
+    v2ResetClock();
+    v2ClearGuess();
+    V2.lastGuess = null;
+    V2.spokeKey = '';
+    v2ApplyModes();
+    v2ClockUpdate();
+  }
+  function v2HookRecord() {
+    try { if (state.moves && state.moves.length >= 4) v2ArchiveCurrent(); } catch (e) {}
+  }
+  function v2HookFinished(g) {
+    try {
+      if (!g || !g.game_over() || !state.moves || state.moves.length < 4) return;
+      v2ArchiveCurrent();
+    } catch (e) {}
+  }
+  function v2HookBotGuard() {
+    if (V2.clock.flagged) return true;
+    return false;
+  }
+  function v2VoiceSuggestion() {
+    if (!V2.voice || V2.exam || V2.guessOn) return;
+    if (state.analyzing || !state.snap || !state.snap.lines || !state.snap.lines.length) return;
+    if (state.ply !== state.moves.length) return;
+    let g = null;
+    try { g = positionAt(state.ply); } catch (e) { return; }
+    if (g.game_over()) return;
+    if (posKey(state.snap.fen) !== posKey(g.fen())) return;
+    const key = posKey(g.fen());
+    if (V2.spokeKey === key) return;
+    let top = null;
+    try { top = suggestionLine(state.snap); } catch (e) {}
+    const san = top && top.sans && top.sans[0];
+    if (!san) return;
+    V2.spokeKey = key;
+    speak('Coup conseillé : ' + san);
+  }
+
+  /* ============================================================
+     Événements
+     ============================================================ */
+  function v2Bind() {
+    const training = $('#v2TrainingBtn');
+    if (training) training.addEventListener('click', function () { v2Open('today'); });
+    const close = $('#v2Close');
+    if (close) close.addEventListener('click', v2Close);
+    const overlay = $('#v2Overlay');
+    if (overlay) {
+      overlay.addEventListener('mousedown', function (e) {
+        if (e.target === overlay) v2Close();
+      });
+    }
+    const tabs = $('#v2Tabs');
+    if (tabs) {
+      tabs.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-tab]');
+        if (!btn) return;
+        V2.drill = null;
+        V2.token++;
+        V2.tab = btn.dataset.tab;
+        if (V2.tab === 'openings' && !V2.quizQ) { V2.quizAnswered = false; V2.quizAnsweredPick = -1; }
+        v2RenderTab();
+      });
+    }
+    const body = $('#v2Body');
+    if (body) {
+      body.addEventListener('click', function (e) {
+        const q = e.target.closest('[data-quiz]');
+        if (q) { v2QuizAnswer(+q.dataset.quiz); return; }
+        const el = e.target.closest('[data-act]');
+        if (el) { v2Action(el.dataset.act); return; }
+        const sq = e.target.closest('[data-sq]');
+        if (sq && V2.drill) v2DrillClick(sq.dataset.sq);
+      });
+    }
+    const manage = $('#profileManage');
+    if (manage) manage.addEventListener('click', function () { v2Open('settings'); });
+    ['profileQuick', 'profileSelect'].forEach(function (id) {
+      const el = $('#' + id);
+      if (el) el.addEventListener('change', function () { switchProfile(el.value); });
+    });
+    const speakBtn = $('#btnSpeak');
+    if (speakBtn) {
+      speakBtn.addEventListener('click', function () {
+        if (!state.snap || !state.snap.lines.length) { toast('Aucune suggestion à lire pour le moment.'); return; }
+        const top = suggestionLine(state.snap);
+        const sans = top && top.sans ? top.sans.slice(0, 4).join(' ') : '';
+        if (!sans) { toast('Suggestion indisponible.'); return; }
+        if (!('speechSynthesis' in window)) { toast('La synthèse vocale n\'est pas disponible dans ce navigateur.'); return; }
+        V2.voice = true;
+        writeJson(LS.voice, true);
+        v2SyncControls();
+        speak('Coup conseillé : ' + sans);
+      });
+    }
+    const examPill = $('#examPill');
+    if (examPill) examPill.addEventListener('click', function () { v2SetExam(false); });
+    const guessPill = $('#guessPill');
+    if (guessPill) guessPill.addEventListener('click', function () { v2SetGuess(false); });
+    const newBtn = $('#btnNewGame');
+    if (newBtn) newBtn.onclick = function () { window.newGame(); };
+    ['#btnPlayBest', '#lines'].forEach(function (sel) {
+      const el = $(sel);
+      if (!el || el.__v2direct) return;
+      el.__v2direct = true;
+      let beforePly = 0;
+      el.addEventListener('click', function () { beforePly = state.ply; }, true);
+      el.addEventListener('click', function () {
+        if (state.ply === state.moves.length && state.moves.length === beforePly + 1) {
+          try { v2AfterMoveAdded(); } catch (e) {}
+        }
+      });
+    });
+    document.addEventListener('change', function (e) {
+      const id = e.target && e.target.id;
+      if (!id) return;
+      if (id === 'clockSelect' || id === 'v2Clock') { v2ClockSet(e.target.value); return; }
+      if (id === 'examToggle' || id === 'v2Exam') { v2SetExam(e.target.checked); if (V2_TITLES[V2.tab]) v2RenderTab(); return; }
+      if (id === 'guessToggle' || id === 'v2Guess') { v2SetGuess(e.target.checked); if (V2_TITLES[V2.tab]) v2RenderTab(); return; }
+      if (id === 'voiceToggle' || id === 'v2Voice') { v2SetVoice(e.target.checked); return; }
+      if (id === 'contrastToggle' || id === 'v2Contrast') { v2SetContrast(e.target.checked); return; }
+      if (id === 'v2LibFilter') {
+        V2.libFilter = e.target.value;
+        const list = $('#v2LibList');
+        if (list) list.innerHTML = v2LibListHtml();
+        return;
+      }
+    });
+    document.addEventListener('input', function (e) {
+      if (!e.target || e.target.id !== 'v2LibSearch') return;
+      V2.libSearch = e.target.value;
+      const list = $('#v2LibList');
+      if (list) list.innerHTML = v2LibListHtml();
+    });
+    document.addEventListener('keydown', function (e) {
+      const box = $('#v2Overlay');
+      if (!box || box.classList.contains('hidden')) return;
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (e.key === 'Escape') { e.preventDefault(); v2Close(); return; }
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      if (V2.tab === 'openings' && !V2.quizAnswered && /^[123]$/.test(e.key)) {
+        e.preventDefault();
+        v2QuizAnswer(+e.key - 1);
+      }
+    }, true);
+    // au cas où le hub serait déjà ouvert au chargement
+    if (!$('#v2Overlay') || $('#v2Overlay').classList.contains('hidden')) {
+      V2.hubOpen = false;
+    }
+  }
+
+  /* ============================================================
+     Installation des crochets et démarrage
+     ============================================================ */
+  function v2InstallHooks() {
+    v2Wrap('render', v2HookRender);
+    v2Wrap('renderAnalysis', v2HookAnalysis);
+    v2Wrap('updateLiveQuality', v2HookQuality);
+    v2Wrap('recordGame', v2HookRecord);
+    v2Wrap('maybeRecordFinished', v2HookFinished);
+    v2Wrap('newGame', v2HookNewGame);
+
+    const obm = window.commitBotMove;
+    if (typeof obm === 'function' && !obm.__v2) {
+      const bm = function () {
+        if (V2.clock.flagged) { state.bot.thinking = false; return; }
+        const r = obm.apply(this, arguments);
+        try { v2HookBotMove.apply(this, arguments); } catch (e) {}
+        return r;
+      };
+      bm.__v2 = true;
+      window.commitBotMove = bm;
+    }
+
+    const oc = window.commit;
+    if (typeof oc === 'function' && !oc.__v2) {
+      const c = function () {
+        if (V2.clock.flagged) {
+          toast('Temps écoulé — lance une nouvelle partie pour rejouer.', 4200);
+          return;
+        }
+        const beforePly = state.ply;
+        const r = oc.apply(this, arguments);
+        try { v2HookCommit(null, null, beforePly); } catch (e) {}
+        return r;
+      };
+      c.__v2 = true;
+      window.commit = c;
+    }
+    const ob = window.maybeBotMove;
+    if (typeof ob === 'function' && !ob.__v2) {
+      const b = function () {
+        if (V2.clock.flagged) return;
+        return ob.apply(this, arguments);
+      };
+      b.__v2 = true;
+      window.maybeBotMove = b;
+    }
+  }
+  function v2Init() {
+    profilesInit();
+    v2LibLoad();
+    V2.prog = readJson(LS.prog, null);
+    v2InitProgress();
+    V2.quiz = readJson(LS.quiz, null);
+    v2InitQuiz();
+    v2ClockLoad();
+    V2.exam = readJson(LS.exam, false) === true;
+    V2.guessOn = readJson(LS.guess, false) === true && !V2.exam;
+    V2.voice = readJson(LS.voice, false) === true;
+    V2.contrast = readJson(LS.contrast, false) === true;
+    if (V2.contrast) document.body.classList.add('v2-contrast');
+    v2ResetClock();
+    v2InstallHooks();
+    v2Bind();
+    v2RefreshProfileUi();
+    v2SyncControls();
+    v2ApplyModes();
+    v2ClockUpdate();
+    try { updateBestMotif(); } catch (e) {}
+    setInterval(function () {
+      if (!V2_CLOCKS[V2.clock.preset]) return;
+      v2ClockTick();
+    }, 250);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', v2Init);
+  } else {
+    v2Init();
+  }
+})();
+
 </script>
 </body>
 </html>

@@ -10,14 +10,26 @@ aucun compte, aucun serveur à installer.
 
 | Page | Contenu |
 |---|---|
-| [index.html](https://rafedeo-hash.github.io/coach-echecs/) | Choix de la version à jouer (v0.1 → v1.10) |
+| [index.html](https://rafedeo-hash.github.io/coach-echecs/) | Choix de la version à jouer (v0.1 → v2.0) |
 | [guide.html](https://rafedeo-hash.github.io/coach-echecs/guide.html) | Guide pour jouer, en 11 étapes |
-| [jeu.html](https://rafedeo-hash.github.io/coach-echecs/jeu.html) | Application v1.10 (la plus complète) |
-| `versions/v1.10.html` | Version v1.10 seule (même code) |
-| `versions/v0.1.html` … | Les 15 jalons, jouables tels quels |
+| [jeu.html](https://rafedeo-hash.github.io/coach-echecs/jeu.html) | Application v2.0 (la plus complète) |
+| `versions/v2.0.html` | Version v2.0 seule (même code) |
+| `versions/v0.1.html` … | Les 16 jalons, jouables tels quels |
 
-## Fonctions (v1.10)
+## Fonctions (v2.0)
 
+- **Entraînement guidé** : séance du jour (erreurs, quiz, finale, devine le coup), rejeu des
+  erreurs, puzzles et finales guidées sur un plateau intégré.
+- **Devine le coup** : suggestion masquée pendant le coup, puis verdict noté avec l'écart en pions.
+- **Quiz d'ouvertures** : théorie générée depuis les ouvertures de l'app, suivi par ouverture,
+  raccourcis clavier 1/2/3.
+- **Progression et profils** : série de jours, précision, compteurs ; plusieurs profils locaux
+  séparés (mémoire, bibliothèque, progression, quiz).
+- **Bibliothèque** : archivage automatique des parties, filtres, recherche, relecture, export PGN.
+- **Horloge** : cadences prêtes, incrément, drapeau et blocage des coups.
+- **Mode examen, coach vocal, contraste renforcé** : réglages mémorisés.
+- **Motifs expliqués** : fourchette, clouage, mat du couloir, sacrifice, pièce en prise… pour chaque coup.
+- **Export de fiche** : résumé de progression téléchargeable, sans envoi réseau.
 - **Mat prioritaire** : dès qu'un mat est trouvé, il passe devant tous les autres coups, même si
   « Gagner le plus vite possible » est décoché. À longueur égale, la ligne la moins sacrificielle gagne.
 - **Suggestion express** : analyse vivante écourtée (0,7 à 2,3 s selon le niveau), coup affiché

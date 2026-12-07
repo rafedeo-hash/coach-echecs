@@ -1,6 +1,6 @@
 # Coach Échecs — versions et correctifs
 
-Version actuelle : **v1.10** (7 décembre 2026)
+Version actuelle : **v2.0** (7 décembre 2026)
 
 Chantier : 26 novembre – 1er décembre 2026.
 Ce document reconstitue les jalons du projet et regroupe les correctifs par catégorie.
@@ -32,6 +32,7 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 | **v1.8** | Moteur & mat en N | Objectif de mat de 1 à 10 coups, mat le plus court vérifié par échec et mat réel, profondeur 40, table de hachage 128 Mo, bot Maximum et test de puissance intégré. |
 | **v1.9** | Suggestions express | Analyse vivante écourtée et coup verrouillé : suggestion en moins d'une seconde. Une seule flèche bleue pour ton dernier coup, plus aucune flèche du moteur. Clic sur l'échiquier : le moteur se libère avant le coup. |
 | **v1.10** | Mat prioritaire | Dès qu'un mat est trouvé, il passe devant tous les autres coups. Le mat le plus court est toujours joué, même sans l'option « Gagner le plus vite possible » ; à longueur égale, la ligne la moins sacrificielle est choisie. |
+| **v2.0** | Entraînement total | Séance du jour adaptative, devine le coup avec verdict, rejeu des erreurs, puzzles, finales guidées, quiz d'ouvertures, progression et série, profils locaux, bibliothèque de parties et export PGN, horloge, mode examen, coach vocal, motifs expliqués, export de fiche. |
 
 ---
 
@@ -155,6 +156,38 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 - **Vérification conservée** : la ligne affichée reste rejouée avec chess.js et n'est déclarée
   « vérifiée » que si la position finale est un véritable échec et mat.
 
+### v2.0 — Entraînement total
+- **Séance du jour** : un tableau de bord réunit les erreurs à rejouer, le quiz d'ouverture, la
+  finale guidée et les défis du jour. La séance s'adapte à la progression et aux parties
+  enregistrées ; un jeu de secours prend le relais quand l'historique est encore vide.
+- **Devine le coup** : la suggestion est masquée pendant que tu joues. Après ton coup, le coach
+  compare avec le meilleur coup, affiche l'écart en pions et un verdict (meilleur, bon,
+  imprécision, erreur, gaffe).
+- **Rejeu des erreurs** : les positions où tu as lâché le meilleur coup sont rejouées sur un
+  plateau d'entraînement intégré, avec indice, révélation et correction.
+- **Puzzles et finales guidées** : mats en 1, finales roi + pion, dame ou tour contre roi, avec
+  objectif clair et défense du moteur. Les réussites alimentent la progression.
+- **Quiz d'ouvertures** : questions de théorie générées depuis les ouvertures de l'app, suivi
+  par ouverture (vues, réussites, série) et raccourcis clavier 1/2/3.
+- **Progression et profils** : série de jours, parties mémorisées, précision moyenne, compteurs
+  d'exercices. Plusieurs profils locaux gardent chacun leur mémoire, leur bibliothèque, leur
+  progression et leur quiz ; les réglages d'échiquier restent communs.
+- **Bibliothèque de parties** : archivage automatique des parties terminées, filtres
+  (victoires, défaites, nulles, inachevées), recherche, relecture dans l'analyseur, copie et
+  export PGN, suppression.
+- **Horloge** : cadences prêtes (3+2, 5+3, 10+0, etc.), incrément, drapeau et blocage des coups
+  quand le temps est écoulé ; remise à zéro à chaque nouvelle partie.
+- **Mode examen** : masque le coup suggéré, les lignes, l'évaluation et les motifs pour
+  s'entraîner sans indice. Un bandeau permet de quitter le mode.
+- **Coach vocal et contraste** : lecture du coup suggéré à voix haute (synthèse vocale du
+  navigateur) et thème à contraste renforcé, tous deux mémorisés.
+- **Motifs expliqués** : chaque coup de la liste reçoit un motif (fourchette, clouage, mat du
+  couloir, sacrifice, pièce en prise…) et une explication en français ; le coup sélectionné
+  affiche son idée sous l'échiquier.
+- **Export de fiche** : téléchargement d'un résumé de progression lisible, sans envoi réseau.
+- **Page figée** : `versions/v2.0.html` est autonome (CSS et JS intégrés) et sert de référence
+  pour cette version.
+
 ### v1.9 — Suggestions express et flèche personnelle
 - **Analyse vivante plus rapide** : le budget passe de 8–30 s à 1,5–2,3 s selon le niveau.
   La suggestion apparaît dès la profondeur 12 (environ 0,3–0,7 s) au lieu d'attendre la fin.
@@ -178,7 +211,7 @@ Toutes les versions décrites ci-dessus sont **jouables** dans l'application liv
 
 - **Dans l'app** : bouton « 🗂 Versions jouables » en haut de la page, ou carte
   « Versions & correctifs » → lien vers le sélecteur.
-- **Sélecteur** : `Versions.html` liste v0.1 → v1.10 avec le thème et les fonctions de chaque
+- **Sélecteur** : `Versions.html` liste v0.1 → v2.0 avec le thème et les fonctions de chaque
   version. Un clic ouvre la version choisie.
 - **Retour** : chaque page de version affiche en bas à gauche un badge
   « vX.Y · changer de version ».
@@ -188,7 +221,8 @@ Toutes les versions décrites ci-dessus sont **jouables** dans l'application liv
 Le dossier n'a pas d'historique Git : il n'existe pas de copies figées du code à chaque étape.
 Chaque version est donc **reconstruite depuis la source actuelle** (`src/app.html`) en désactivant
 les fonctions apparues après elle. Les pages sont générées par `build-versions.ps1` à partir de
-`versions.json` :
+`versions.json`. Depuis v1.10, chaque nouvelle version majeure est en plus **figée telle quelle**
+dans `versions/` (CSS et JS intégrés) pour rester jouable à l'identique :
 
 | Version | Fonctions actives |
 |---|---|
@@ -203,6 +237,7 @@ les fonctions apparues après elle. Les pages sont générées par `build-versio
 | v1.8 | + mat en N vérifié, profondeur 40, hash 128, bot Maximum, test de puissance |
 | v1.9 | + suggestion verrouillée, analyse écourtée, flèche du joueur uniquement |
 | v1.10 | + mat prioritaire, le plus court et le moins sacrificiel d'abord |
+| v2.0 | + séance du jour, devine le coup, erreurs, puzzles, finales, quiz, profils, bibliothèque, horloge, examen, vocal, motifs, export |
 
 Ce ne sont pas des archives historiques octet pour octet : ce sont des **versions
 fonctionnelles** qui permettent de rejouer l'évolution de l'app. L'échiquier et le moteur sont
@@ -304,7 +339,7 @@ identiques partout.
 - **Pas de suivi d'une partie chess.com en cours** : ce serait de l'assistance moteur en direct (triche). L'app ne le fait pas et ne le fera pas.
 - **Stockfish 10** : moteur volontairement embarqué et stable, pas la dernière version.
 - **Apprentissage statistique local** : ce n'est pas un réseau de neurones ni un service distant. Le profil s'appuie sur les notes des coups et les résultats des parties jouées contre le bot. Il faut donc jouer quelques parties pour qu'il devienne pertinent.
-- **Données locales au navigateur** : vider les données du site ou changer de navigateur/profil efface la mémoire. Le bouton « Effacer » de la carte permet de repartir de zéro.
+- **Données locales au navigateur** : vider les données du site ou changer de navigateur/profil efface la mémoire. Le bouton « Effacer » de la carte permet de repartir de zéro. Les profils v2.0 sont stockés dans le même navigateur : ils ne sont pas synchronisés entre appareils.
 - **SmartScreen** : Windows peut encore afficher un avertissement sur un dossier venu d'ailleurs ; la procédure est dans le mode d'emploi.
 
 ---
@@ -313,9 +348,9 @@ identiques partout.
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Application complète et autonome (v1.10) |
-| `Versions.html` | Sélecteur de versions jouables (v0.1 → v1.10) |
-| `versions/v0.1.html` … `v1.10.html` | Versions reconstituées, chacune autonome |
+| `index.html` | Application complète et autonome (v2.0) |
+| `Versions.html` | Sélecteur de versions jouables (v0.1 → v2.0) |
+| `versions/v0.1.html` … `v2.0.html` | Versions reconstituées ou figées, chacune autonome |
 | `Coach-Echecs-Site/` | Site statique prêt à héberger : accueil = choix des versions, `jeu.html` = app |
 | `server.ps1` | Serveur statique local (`TcpListener`) |
 | `lancer.ps1` | Détection du port, démarrage, ouverture du navigateur |
