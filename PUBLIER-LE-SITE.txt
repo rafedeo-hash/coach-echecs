@@ -13,14 +13,14 @@ Mise à jour du site en ligne :
   (GitHub Pages reconstruit tout seul en une minute)
 
 Ce dossier est un site statique complet : accueil = choix des versions, guide,
-application (jeu.html) et les 16 versions jouables. Aucun serveur n'est nécessaire
+application (jeu.html) et les 17 versions jouables. Aucun serveur n'est nécessaire
 en ligne : le moteur Stockfish tourne dans le navigateur du visiteur.
 
 Contenu à publier (tout le dossier, index.html à la racine) :
   index.html            accueil « toutes les versions »
   guide.html            guide pour jouer (11 étapes, en français)
-  jeu.html              application v2.0
-  versions/             v0.1 -> v2.0, jouables
+  jeu.html              application v2.1
+  versions/             v0.1 -> v2.1, jouables
   Versions.md / .txt    historique
   icônes + manifest
 

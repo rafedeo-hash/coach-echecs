@@ -1,6 +1,6 @@
 # Coach Échecs — versions et correctifs
 
-Version actuelle : **v2.0** (7 décembre 2026)
+Version actuelle : **v2.1** (12 décembre 2026)
 
 Chantier : 26 novembre – 1er décembre 2026.
 Ce document reconstitue les jalons du projet et regroupe les correctifs par catégorie.
@@ -33,6 +33,7 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 | **v1.9** | Suggestions express | Analyse vivante écourtée et coup verrouillé : suggestion en moins d'une seconde. Une seule flèche bleue pour ton dernier coup, plus aucune flèche du moteur. Clic sur l'échiquier : le moteur se libère avant le coup. |
 | **v1.10** | Mat prioritaire | Dès qu'un mat est trouvé, il passe devant tous les autres coups. Le mat le plus court est toujours joué, même sans l'option « Gagner le plus vite possible » ; à longueur égale, la ligne la moins sacrificielle est choisie. |
 | **v2.0** | Entraînement total | Séance du jour adaptative, devine le coup avec verdict, rejeu des erreurs, puzzles, finales guidées, quiz d'ouvertures, progression et série, profils locaux, bibliothèque de parties et export PGN, horloge, mode examen, coach vocal, motifs expliqués, export de fiche. |
+| **v2.1** | Flèche conseillée & voix réglable | Flèche verte du coup conseillé quand c'est au joueur de jouer, flèche bleue du dernier coup conservée, réglage « Annonce du coup proposé » pour couper la voix sur la suggestion, flèches masquées en examen, devine le coup et relecture. |
 
 ---
 
@@ -156,6 +157,19 @@ listés dans la section 3 avec leur cause et le fichier concerné.
 - **Vérification conservée** : la ligne affichée reste rejouée avec chess.js et n'est déclarée
   « vérifiée » que si la position finale est un véritable échec et mat.
 
+### v2.1 — Flèche du coup conseillé et voix réglable
+- **Flèche verte** : quand c'est au joueur de jouer, une flèche verte relie le départ et l'arrivée
+  du coup conseillé. Elle disparaît pendant le tour du bot, en mode examen, en mode « Devine le
+  coup » et lors de la relecture d'un coup précédent.
+- **Flèche bleue conservée** : le dernier coup du joueur garde sa flèche bleue, même après la
+  réponse du bot.
+- **Annonce du coup proposé** : nouveau réglage indépendant du coach vocal. Décoché, il coupe
+  uniquement la lecture vocale de la suggestion ; les verdicts, indices et finales restent lus.
+- **Réglage unique** : l'interrupteur « Flèches sur l'échiquier » masque les deux flèches d'un
+  seul geste.
+- **Page figée** : `versions/v2.1.html` est autonome (CSS et JS intégrés) et sert de référence
+  pour cette version ; `versions/v2.0.html` reste inchangée.
+
 ### v2.0 — Entraînement total
 - **Séance du jour** : un tableau de bord réunit les erreurs à rejouer, le quiz d'ouverture, la
   finale guidée et les défis du jour. La séance s'adapte à la progression et aux parties
@@ -211,7 +225,7 @@ Toutes les versions décrites ci-dessus sont **jouables** dans l'application liv
 
 - **Dans l'app** : bouton « 🗂 Versions jouables » en haut de la page, ou carte
   « Versions & correctifs » → lien vers le sélecteur.
-- **Sélecteur** : `Versions.html` liste v0.1 → v2.0 avec le thème et les fonctions de chaque
+- **Sélecteur** : `Versions.html` liste v0.1 → v2.1 avec le thème et les fonctions de chaque
   version. Un clic ouvre la version choisie.
 - **Retour** : chaque page de version affiche en bas à gauche un badge
   « vX.Y · changer de version ».
@@ -238,6 +252,7 @@ dans `versions/` (CSS et JS intégrés) pour rester jouable à l'identique :
 | v1.9 | + suggestion verrouillée, analyse écourtée, flèche du joueur uniquement |
 | v1.10 | + mat prioritaire, le plus court et le moins sacrificiel d'abord |
 | v2.0 | + séance du jour, devine le coup, erreurs, puzzles, finales, quiz, profils, bibliothèque, horloge, examen, vocal, motifs, export |
+| v2.1 | + flèche verte du coup conseillé côté joueur, annonce vocale de la suggestion réglable |
 
 Ce ne sont pas des archives historiques octet pour octet : ce sont des **versions
 fonctionnelles** qui permettent de rejouer l'évolution de l'app. L'échiquier et le moteur sont
@@ -348,9 +363,9 @@ identiques partout.
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Application complète et autonome (v2.0) |
-| `Versions.html` | Sélecteur de versions jouables (v0.1 → v2.0) |
-| `versions/v0.1.html` … `v2.0.html` | Versions reconstituées ou figées, chacune autonome |
+| `index.html` | Application complète et autonome (v2.1) |
+| `Versions.html` | Sélecteur de versions jouables (v0.1 → v2.1) |
+| `versions/v0.1.html` … `v2.1.html` | Versions reconstituées ou figées, chacune autonome |
 | `Coach-Echecs-Site/` | Site statique prêt à héberger : accueil = choix des versions, `jeu.html` = app |
 | `server.ps1` | Serveur statique local (`TcpListener`) |
 | `lancer.ps1` | Détection du port, démarrage, ouverture du navigateur |

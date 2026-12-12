@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 /* =====================================================================
-   Coach Échecs v2.0 — Entraînement total
+   Coach Échecs v2.1 — Entraînement total
    Styles de la couche entraînement : hub, exercices, horloge, profils.
    ===================================================================== */
 
@@ -922,7 +922,7 @@ body.v2-contrast .v2-muted{color:#c8d8f0 !important}
     <div class="logo">♞</div>
     <div>
       <h1>Coach Échecs</h1>
-      <p>Analyse en direct · Stockfish 10 (WASM, 100 % local) · v2.0</p>
+      <p>Analyse en direct · Stockfish 10 (WASM, 100 % local) · v2.1</p>
     </div>
   </div>
   <div class="top-actions">
@@ -977,7 +977,7 @@ body.v2-contrast .v2-muted{color:#c8d8f0 !important}
       <summary>Comment ça marche (3 étapes)</summary>
       <ol class="help">
         <li><b>Joue sur l'échiquier</b> : clique une pièce puis sa case d'arrivée, ou glisse la pièce.</li>
-        <li><b>Regarde « Coup suggéré »</b> : c'est le meilleur coup du joueur au trait, avec l'évaluation et la suite. Seul ton dernier coup garde une flèche bleue sur l'échiquier.</li>
+        <li><b>Regarde « Coup suggéré »</b> : c'est le meilleur coup du joueur au trait, avec l'évaluation et la suite. Une flèche verte montre ce coup quand c'est à toi de jouer ; la flèche bleue rappelle ton dernier coup. Le réglage « Annonce du coup proposé » coupe la lecture vocale de ce coup.</li>
         <li><b>À deux (1 contre 1)</b> : rien à activer. Vous jouez chacun votre tour, le coach suit et souffle le coup à chaque coup.</li>
       </ol>
       <div class="hint">Pour réviser une partie <b>chess.com déjà terminée</b> : « Importer » → ton pseudo. L'app ne se branche pas sur une partie en cours : l'assistance moteur en direct est interdite et fait bannir le compte.</div>
@@ -1120,6 +1120,10 @@ body.v2-contrast .v2-muted{color:#c8d8f0 !important}
       <div class="switch">
         <span>Coach vocal</span>
         <label class="toggle"><input type="checkbox" id="voiceToggle"><span></span></label>
+      </div>
+      <div class="switch">
+        <span>Annonce du coup proposé</span>
+        <label class="toggle"><input type="checkbox" id="voiceSuggToggle" checked><span></span></label>
       </div>
       <div class="switch">
         <span>Contraste élevé</span>
@@ -1306,7 +1310,7 @@ body.v2-contrast .v2-muted{color:#c8d8f0 !important}
         <label class="toggle"><input type="checkbox" id="autoToggle" checked><span></span></label>
       </div>
       <div class="switch">
-        <span>Flèche de mon dernier coup</span>
+        <span>Flèches sur l'échiquier</span>
         <label class="toggle"><input type="checkbox" id="arrowToggle" checked><span></span></label>
       </div>
       <div class="switch">
@@ -1327,8 +1331,9 @@ body.v2-contrast .v2-muted{color:#c8d8f0 !important}
       </div>
     </details>
     <details class="card" id="versionsCard">
-      <summary><span>Versions &amp; correctifs <span class="tag">v2.0</span></span></summary>
+      <summary><span>Versions &amp; correctifs <span class="tag">v2.1</span></span></summary>
       <div class="ver-list">
+        <div class="ver-row"><b>v2.1</b><span>Flèche verte du coup conseillé quand c'est au joueur de jouer, et réglage « Annonce du coup proposé » pour couper la lecture vocale de la suggestion sans désactiver le coach vocal.</span></div>
         <div class="ver-row"><b>v2.0</b><span>Entraînement total : séance du jour, devine le coup, rejeu des erreurs, quiz d'ouvertures, finales guidées, progression, bibliothèque de parties, horloge, profils, motifs expliqués, mode examen, coach vocal et export de fiche.</span></div>
         <div class="ver-row"><b>v1.10</b><span>Mat prioritaire : dès qu'un mat est trouvé, le coup le plus court (et le moins sacrificiel à longueur égale) passe devant, même sans « Gagner le plus vite possible ».</span></div>
         <div class="ver-row"><b>v1.9</b><span>Suggestions plus rapides et stables (analyse écourtée, coup verrouillé). Seule une flèche bleue montre ton dernier coup ; plus aucune flèche du moteur.</span></div>
@@ -1364,7 +1369,7 @@ body.v2-contrast .v2-muted{color:#c8d8f0 !important}
   <div class="v2-shell">
     <div class="v2-head">
       <div>
-        <div class="v2-kicker">Coach Échecs · v2.0</div>
+        <div class="v2-kicker">Coach Échecs · v2.1</div>
         <h2 id="v2Title">Entraînement</h2>
       </div>
       <button class="v2-close" id="v2Close" type="button" aria-label="Fermer l'entraînement">✕</button>
@@ -1404,7 +1409,7 @@ var Chess=function(r){var e="b",n="w",t=-1,o="p",i="b",f="k",u="rnbqkbnr/ppppppp
    build-versions.ps1 injecte APP_VERSION / APP_FEATURES / APP_HUB
    avant ce script pour reconstituer les versions précédentes.
    ------------------------------------------------------------ */
-const APP_VERSION = window.APP_VERSION || 'v2.0';
+const APP_VERSION = window.APP_VERSION || 'v2.1';
 const VFEAT = Object.assign({
   coach: true, style: true, analyzeGame: true,
   importGame: true, share: true, bot: true,
@@ -2547,8 +2552,8 @@ function squareCenter(sq) {
   return { x: col * 100 + 50, y: row * 100 + 50 };
 }
 
-/* Une seule flèche, celle du dernier coup joué par un humain.
-   Aucun tracé pour les lignes du moteur : moins de nœuds SVG à créer. */
+/* Flèche bleue : dernier coup du joueur. Flèche verte : coup conseillé,
+   uniquement quand c'est au joueur de jouer (jamais pour le bot). */
 let arrowKey = '', arrowSig = '';
 
 function playerLastMove() {
@@ -2559,22 +2564,27 @@ function playerLastMove() {
   return null;
 }
 
-function drawArrows() {
-  const key = state.ply + '|' + state.orientation + '|' + (state.showArrows ? 1 : 0) + '|' +
-    (state.moves[state.ply - 1] || '') + '|' + (state.bot.enabled ? 1 : 0);
-  if (key === arrowKey) return;
-  arrowKey = key;
+function playerSideToMove() {
+  if (!state.bot.enabled) return true;
+  try { return positionAt(state.ply).turn() === 'w'; } catch (e) { return false; }
+}
 
-  const svg = $('#arrows');
-  const mv = state.showArrows ? playerLastMove() : null;
-  const sig = mv ? state.ply + '|' + mv.from + mv.to + '|' + state.orientation : '';
-  if (sig === arrowSig) return;
-  arrowSig = sig;
-  svg.innerHTML = '';
-  if (!mv) return;
+function suggestedMoveUci() {
+  if (!state.snap || !state.snap.lines || !state.snap.lines.length) return null;
+  if (state.ply !== state.moves.length) return null;
+  if (window.V2 && (V2.exam || V2.guessOn)) return null;
+  let g;
+  try { g = positionAt(state.ply); } catch (e) { return null; }
+  if (g.game_over() || state.snap.fen !== g.fen()) return null;
+  let line = null;
+  try { line = suggestionLine(state.snap); } catch (e) { line = null; }
+  return line && line.first ? line.first : null;
+}
 
-  const from = squareCenter(mv.from);
-  const to = squareCenter(mv.to);
+function addArrow(svg, fromSq, toSq, color, opacity) {
+  if (!fromSq || !toSq || fromSq === toSq) return;
+  const from = squareCenter(fromSq);
+  const to = squareCenter(toSq);
   const dx = to.x - from.x, dy = to.y - from.y;
   const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len, uy = dy / len;
@@ -2594,9 +2604,26 @@ function drawArrows() {
   const d = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ') + ' Z';
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   path.setAttribute('d', d);
-  path.setAttribute('fill', '#4aa3ff');
-  path.setAttribute('opacity', '0.85');
+  path.setAttribute('fill', color);
+  path.setAttribute('opacity', String(opacity));
   svg.appendChild(path);
+}
+
+function drawArrows() {
+  const mv = state.showArrows ? playerLastMove() : null;
+  const sugg = (state.showArrows && playerSideToMove()) ? suggestedMoveUci() : null;
+  const key = state.ply + '|' + state.orientation + '|' + (state.showArrows ? 1 : 0) + '|' +
+    (state.moves[state.ply - 1] || '') + '|' + (state.bot.enabled ? 1 : 0) + '|' + (sugg || '');
+  if (key === arrowKey) return;
+  arrowKey = key;
+
+  const svg = $('#arrows');
+  const sig = (mv ? state.ply + '|' + mv.from + mv.to : '') + '|' + (sugg || '') + '|' + state.orientation;
+  if (sig === arrowSig) return;
+  arrowSig = sig;
+  svg.innerHTML = '';
+  if (mv) addArrow(svg, mv.from, mv.to, '#4aa3ff', 0.85);
+  if (sugg) addArrow(svg, sugg.slice(0, 2), sugg.slice(2, 4), '#5fe3a1', 0.82);
 }
 
 /* ============================================================
@@ -4586,7 +4613,7 @@ init();
 </script>
 <script>
 /* =====================================================================
-   Coach Échecs v2.0 — Entraînement total
+   Coach Échecs v2.1 — Entraînement total
    Couche ajoutée au moteur existant : hub d'entraînement, séance du
    jour, rejeu des erreurs, quiz d'ouvertures, finales guidées,
    progression, bibliothèque, horloge, profils, motifs expliqués,
@@ -4613,6 +4640,7 @@ init();
     exam: false,
     contrast: false,
     voice: false,
+    voiceSugg: true,
     quiz: { stats: {} },
     clock: { preset: 'off', w: 300, b: 300, base: 300, inc: 0, running: false, started: false, last: 0, flagged: null },
     puzzles: [
@@ -4642,6 +4670,7 @@ init();
     exam: 'cc.v2.exam',
     guess: 'cc.v2.guess',
     voice: 'cc.v2.voice',
+    voiceSugg: 'cc.v2.voiceSugg',
     contrast: 'cc.v2.contrast'
   };
   const PROFILE_KEYS = ['cc.memory', 'cc.save', 'cc.library', 'cc.progress', 'cc.quiz'];
@@ -5441,6 +5470,7 @@ init();
     if (tag) tag.textContent = label;
     const v = $('#guessVerdict');
     if (v && (!V2.guessOn || V2.exam)) v.classList.add('hidden');
+    try { drawArrows(); } catch (e) {}
   }
   function v2SetExam(on, quiet) {
     V2.exam = !!on;
@@ -5465,6 +5495,11 @@ init();
     v2SyncControls();
     if (V2.voice) speak('Coach vocal activé.');
   }
+  function v2SetVoiceSugg(on) {
+    V2.voiceSugg = !!on;
+    writeJson(LS.voiceSugg, V2.voiceSugg);
+    v2SyncControls();
+  }
   function v2SetContrast(on) {
     V2.contrast = !!on;
     writeJson(LS.contrast, V2.contrast);
@@ -5476,10 +5511,12 @@ init();
       '#examToggle': V2.exam,
       '#guessToggle': !!V2.guessOn,
       '#voiceToggle': V2.voice,
+      '#voiceSuggToggle': V2.voiceSugg,
       '#contrastToggle': V2.contrast,
       '#v2Exam': V2.exam,
       '#v2Guess': !!V2.guessOn,
       '#v2Voice': V2.voice,
+      '#v2VoiceSugg': V2.voiceSugg,
       '#v2Contrast': V2.contrast
     };
     Object.keys(map).forEach(function (sel) {
@@ -5868,6 +5905,7 @@ init();
           '<label class="v2-set"><div><b>Mode examen</b><span>Masque évaluation, suggestion, flèches et théorie jusqu\'à la fin de la partie.</span></div><input type="checkbox" id="v2Exam"' + (V2.exam ? ' checked' : '') + '></label>' +
           '<label class="v2-set"><div><b>Devine le coup</b><span>Cache la suggestion avant chaque coup puis note ton choix.</span></div><input type="checkbox" id="v2Guess"' + (V2.guessOn ? ' checked' : '') + '></label>' +
           '<label class="v2-set"><div><b>Coach vocal</b><span>Lit le coup conseillé et les verdicts en français.</span></div><input type="checkbox" id="v2Voice"' + (V2.voice ? ' checked' : '') + '></label>' +
+          '<label class="v2-set"><div><b>Annonce du coup proposé</b><span>Dit à voix haute le coup conseillé quand c\'est à toi de jouer.</span></div><input type="checkbox" id="v2VoiceSugg"' + (V2.voiceSugg ? ' checked' : '') + '></label>' +
           '<label class="v2-set"><div><b>Contraste élevé</b><span>Renforce les bordures et le texte pour les écrans sombres.</span></div><input type="checkbox" id="v2Contrast"' + (V2.contrast ? ' checked' : '') + '></label>' +
         '</div>' +
       '</div>' +
@@ -5879,7 +5917,7 @@ init();
           '<button type="button" class="ghost-btn v2-danger" data-act="lib:clear">Vider la bibliothèque</button>' +
         '</div>' +
       '</div>' +
-      '<p class="v2-note">Coach Échecs v2.0 · Stockfish 10 WASM embarqué · mode entraînement 100 % local. L\'assistance en direct pendant une partie en ligne contre un humain reste interdite.</p>';
+      '<p class="v2-note">Coach Échecs v2.1 · Stockfish 10 WASM embarqué · mode entraînement 100 % local. L\'assistance en direct pendant une partie en ligne contre un humain reste interdite.</p>';
   }
 
   /* ============================================================
@@ -6956,7 +6994,7 @@ init();
     return false;
   }
   function v2VoiceSuggestion() {
-    if (!V2.voice || V2.exam || V2.guessOn) return;
+    if (!V2.voice || !V2.voiceSugg || V2.exam || V2.guessOn) return;
     if (state.analyzing || !state.snap || !state.snap.lines || !state.snap.lines.length) return;
     if (state.ply !== state.moves.length) return;
     let g = null;
@@ -7055,6 +7093,7 @@ init();
       if (id === 'examToggle' || id === 'v2Exam') { v2SetExam(e.target.checked); if (V2_TITLES[V2.tab]) v2RenderTab(); return; }
       if (id === 'guessToggle' || id === 'v2Guess') { v2SetGuess(e.target.checked); if (V2_TITLES[V2.tab]) v2RenderTab(); return; }
       if (id === 'voiceToggle' || id === 'v2Voice') { v2SetVoice(e.target.checked); return; }
+      if (id === 'voiceSuggToggle' || id === 'v2VoiceSugg') { v2SetVoiceSugg(e.target.checked); return; }
       if (id === 'contrastToggle' || id === 'v2Contrast') { v2SetContrast(e.target.checked); return; }
       if (id === 'v2LibFilter') {
         V2.libFilter = e.target.value;
@@ -7145,6 +7184,7 @@ init();
     V2.exam = readJson(LS.exam, false) === true;
     V2.guessOn = readJson(LS.guess, false) === true && !V2.exam;
     V2.voice = readJson(LS.voice, false) === true;
+    V2.voiceSugg = readJson(LS.voiceSugg, true) !== false;
     V2.contrast = readJson(LS.contrast, false) === true;
     if (V2.contrast) document.body.classList.add('v2-contrast');
     v2ResetClock();

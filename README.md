@@ -10,13 +10,13 @@ aucun compte, aucun serveur à installer.
 
 | Page | Contenu |
 |---|---|
-| [index.html](https://rafedeo-hash.github.io/coach-echecs/) | Choix de la version à jouer (v0.1 → v2.0) |
+| [index.html](https://rafedeo-hash.github.io/coach-echecs/) | Choix de la version à jouer (v0.1 → v2.1) |
 | [guide.html](https://rafedeo-hash.github.io/coach-echecs/guide.html) | Guide pour jouer, en 11 étapes |
-| [jeu.html](https://rafedeo-hash.github.io/coach-echecs/jeu.html) | Application v2.0 (la plus complète) |
-| `versions/v2.0.html` | Version v2.0 seule (même code) |
-| `versions/v0.1.html` … | Les 16 jalons, jouables tels quels |
+| [jeu.html](https://rafedeo-hash.github.io/coach-echecs/jeu.html) | Application v2.1 (la plus complète) |
+| `versions/v2.1.html` | Version v2.1 seule (même code) |
+| `versions/v0.1.html` … | Les 17 jalons, jouables tels quels |
 
-## Fonctions (v2.0)
+## Fonctions (v2.1)
 
 - **Entraînement guidé** : séance du jour (erreurs, quiz, finale, devine le coup), rejeu des
   erreurs, puzzles et finales guidées sur un plateau intégré.
@@ -34,7 +34,11 @@ aucun compte, aucun serveur à installer.
   « Gagner le plus vite possible » est décoché. À longueur égale, la ligne la moins sacrificielle gagne.
 - **Suggestion express** : analyse vivante écourtée (0,7 à 2,3 s selon le niveau), coup affiché
   dès la profondeur 12 puis verrouillé ; il ne change que si un autre coup est nettement meilleur.
-- **Flèche du joueur** : une seule flèche bleue pour ton dernier coup. Plus aucune flèche du moteur.
+- **Flèches** : une flèche verte montre le coup conseillé quand c'est au joueur de jouer ; la
+  flèche bleue rappelle ton dernier coup. Masquage automatique pendant le tour du bot, en examen,
+  en mode « Devine le coup » et en relecture.
+- **Annonce du coup proposé** : réglage indépendant pour couper la lecture vocale de la suggestion
+  tout en gardant le coach vocal pour les verdicts et les indices.
 - **Moteur** : profondeur 40 en « Maximum + », table de hachage 128 Mo, 5 niveaux d'analyse.
 - **Mat en N** : objectif de 1 à 10 coups ; le moteur cherche le mat forcé, l'affiche et le joue.
   La ligne est **vérifiée** en la rejouant jusqu'à l'échec et mat réel, pas seulement évaluée.
@@ -42,7 +46,7 @@ aucun compte, aucun serveur à installer.
   quel que soit le réglage « Gagner le plus vite possible » ; les mats de même longueur sont
   départagés par le nombre de sacrifices.
 - **Test de puissance** : mesure profondeur, nœuds/s et compare le profil v1.7 (d14) au v1.8 (d40).
-- **Coach** : suggestion du meilleur coup, notes (★ ! ?! ? ??), flèche du dernier coup, barre d'évaluation, précision.
+- **Coach** : suggestion du meilleur coup, notes (★ ! ?! ? ??), flèches du dernier coup et du conseil, barre d'évaluation, précision.
 - **Ouvertures** : une théorie choisie pour les Blancs et pour les Noirs ; le bot la suit, le coach la conseille.
   Index illustré avec mini-échiquiers, descriptions et variantes.
 - **Styles** : gagner vite, attaquer, éviter les sacrifices, garder les dames, éviter la nulle —
